@@ -1,0 +1,261 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  WRITER
+  PUBLIC
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ReviewType {
+  BOOK
+  MOVIE
+  MUSIC
+}
+
+enum EventStatus {
+  UPCOMING
+  ONGOING
+  PAST
+  CANCELLED
+}
+
+// ─────────────────────────────────────────────────────────────
+// Better Auth — required models (managed by the auth server)
+// ─────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  // Stored as a string for Better Auth's admin plugin; see Role enum.
+  role          String    @default("PUBLIC")
+  banned        Boolean?  @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Writer profile (used for author pages + "top contributors")
+  username String? @unique
+  bio      String?
+  headline String? // e.g. "Writer & film critic"
+  location String?
+  website  String?
+  twitter  String?
+  instagram String?
+
+  sessions Session[]
+  accounts Account[]
+
+  articles    Article[]
+  reviews     Review[]
+  readingList ReadingListItem[]
+  events      Event[]           @relation("EventCreator")
+
+  @@index([role])
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Content — articles, reviews, taxonomy
+// ─────────────────────────────────────────────────────────────
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  articles Article[]
+
+  @@map("category")
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  // Implicit many-to-many with Article
+  articles Article[]
+
+  @@map("tag")
+}
+
+model Article {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  excerpt     String?
+  content     String // Markdown / rich-text body
+  coverImage  String?
+  status      ContentStatus @default(DRAFT)
+  featured    Boolean       @default(false)
+  viewCount   Int           @default(0)
+  readMinutes Int? // estimated reading time
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  tags            Tag[]
+  readingListedBy ReadingListItem[]
+
+  @@index([authorId])
+  @@index([categoryId])
+  @@index([status, publishedAt]) // published feed, ordered by date
+  @@index([featured]) // featured articles
+  @@index([viewCount]) // most viewed
+  @@map("article")
+}
+
+model Review {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  type        ReviewType
+  // What is being reviewed
+  subjectTitle   String // e.g. the book / movie / album title
+  subjectCreator String? // author / director / artist
+  rating         Int? // e.g. 1–5; nullable for unrated
+  excerpt        String?
+  content        String
+  coverImage     String?
+  status         ContentStatus @default(DRAFT)
+  featured       Boolean       @default(false)
+  viewCount      Int           @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([type])
+  @@index([status, publishedAt])
+  @@index([featured])
+  @@index([viewCount])
+  @@map("review")
+}
+
+// A user's saved-for-later list, surfaced in their dashboard.
+model ReadingListItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, articleId]) // a user saves an article at most once
+  @@index([userId])
+  @@index([articleId])
+  @@map("reading_list_item")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Events — created by admins (e.g. "Weekly Art Critique Circle")
+// ─────────────────────────────────────────────────────────────
+
+model Event {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  description String?
+  location    String?
+  coverImage  String?
+  startsAt    DateTime
+  endsAt      DateTime?
+  status      EventStatus @default(UPCOMING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  createdById String
+  createdBy   User   @relation("EventCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([status, startsAt]) // upcoming events ordered by date
+  @@index([createdById])
+  @@map("event")
+}

@@ -1,0 +1,82 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Public, Roles } from '../auth/auth.decorators';
+import { ErrorResponseDto } from '../common/dto/error-response.dto';
+import { ArticleService } from './article.service';
+import { ArticleResponseDto } from './dto/article-response.dto';
+import { CreateArticleDto } from './dto/create-article.dto';
+import { UpdateArticleDto } from './dto/update-article.dto';
+
+@ApiTags('Content / Articles')
+@Controller('v1/articles')
+export class ArticleController {
+  constructor(private readonly articles: ArticleService) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({
+    summary: 'List articles',
+    description: 'Returns all articles, newest first.',
+  })
+  @ApiOkResponse({ type: ArticleResponseDto, isArray: true, description: 'All articles' })
+  findAll() {
+    return this.articles.findAll();
+  }
+
+  @Get(':id')
+  @Public()
+  @ApiOperation({ summary: 'Get article', description: 'Returns one article by ID.' })
+  @ApiParam({ name: 'id', type: String, example: 'cm9x7v6yx0000u8s8p2h9a1bc' })
+  @ApiOkResponse({ type: ArticleResponseDto, description: 'Article found' })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Article was not found' })
+  findOne(@Param('id') id: string) {
+    return this.articles.findOne(id);
+  }
+
+  @Post()
+  @Roles('WRITER', 'ADMIN')
+  @ApiOperation({ summary: 'Create article', description: 'Creates a new article. Writers and admins only.' })
+  @ApiCreatedResponse({ type: ArticleResponseDto, description: 'Article created' })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: 'Validation failed, or a referenced author/category/tag does not exist',
+  })
+  @ApiConflictResponse({ type: ErrorResponseDto, description: 'Slug already exists' })
+  create(@Body() dto: CreateArticleDto) {
+    return this.articles.create(dto);
+  }
+
+  @Patch(':id')
+  @Roles('WRITER', 'ADMIN')
+  @ApiOperation({ summary: 'Update article', description: 'Partially updates an article. Writers and admins only.' })
+  @ApiParam({ name: 'id', type: String, example: 'cm9x7v6yx0000u8s8p2h9a1bc' })
+  @ApiOkResponse({ type: ArticleResponseDto, description: 'Article updated' })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: 'Validation failed, or a referenced author/category/tag does not exist',
+  })
+  @ApiConflictResponse({ type: ErrorResponseDto, description: 'Slug already exists' })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Article was not found' })
+  update(@Param('id') id: string, @Body() dto: UpdateArticleDto) {
+    return this.articles.update(id, dto);
+  }
+
+  @Delete(':id')
+  @Roles('WRITER', 'ADMIN')
+  @ApiOperation({ summary: 'Delete article', description: 'Deletes an article by ID. Writers and admins only.' })
+  @ApiParam({ name: 'id', type: String, example: 'cm9x7v6yx0000u8s8p2h9a1bc' })
+  @ApiOkResponse({ type: ArticleResponseDto, description: 'Article deleted' })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Article was not found' })
+  remove(@Param('id') id: string) {
+    return this.articles.remove(id);
+  }
+}

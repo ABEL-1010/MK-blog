@@ -1,0 +1,32 @@
+# Local Postgres for the Mekelle Blog API.
+# The NestJS app runs on the host and connects to this container via
+# DATABASE_URL=postgresql://mekelle:mekelle@localhost:${POSTGRES_PORT}/mekelle
+#
+#   docker compose up -d        # start Postgres in the background
+#   docker compose ps           # check it's healthy
+#   docker compose logs -f db   # tail logs
+#   docker compose down         # stop (keeps data)
+#   docker compose down -v      # stop AND delete the data volume
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: mekelle-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mekelle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mekelle}
+      POSTGRES_DB: ${POSTGRES_DB:-mekelle}
+    ports:
+      # host:container — publish on POSTGRES_PORT so it won't clash with
+      # other local Postgres instances (e.g. ptgr on 5434).
+      - '${POSTGRES_PORT:-5435}:5432'
+    volumes:
+      - mekelle-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-mekelle} -d ${POSTGRES_DB:-mekelle}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mekelle-db-data:
