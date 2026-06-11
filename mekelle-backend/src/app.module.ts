@@ -5,7 +5,11 @@ import { AppService } from './app.service';
 import { ArticleModule } from './article/article.module';
 import { AuthModule } from './auth/auth.module';
 import { CategoryModule } from './category/category.module';
+import { EventModule } from './event/event.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ReadingListModule } from './reading-list/reading-list.module';
+import { ReviewModule } from './review/review.module';
+import { TagModule } from './tag/tag.module';
 
 @Module({
   imports: [
@@ -13,7 +17,11 @@ import { PrismaModule } from './prisma/prisma.module';
     PrismaModule,
     AuthModule,
     CategoryModule,
+    TagModule,
     ArticleModule,
+    ReviewModule,
+    EventModule,
+    ReadingListModule,
   ],
   controllers: [AppController],
   providers: [AppService],

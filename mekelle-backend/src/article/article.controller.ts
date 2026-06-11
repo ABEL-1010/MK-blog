@@ -9,7 +9,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public, Roles } from '../auth/auth.decorators';
+import { CurrentUser, Public, Roles } from '../auth/auth.decorators';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
 import { ArticleService } from './article.service';
 import { ArticleResponseDto } from './dto/article-response.dto';
@@ -51,8 +51,8 @@ export class ArticleController {
     description: 'Validation failed, or a referenced author/category/tag does not exist',
   })
   @ApiConflictResponse({ type: ErrorResponseDto, description: 'Slug already exists' })
-  create(@Body() dto: CreateArticleDto) {
-    return this.articles.create(dto);
+  create(@CurrentUser('id') authorId: string, @Body() dto: CreateArticleDto) {
+    return this.articles.create(authorId, dto);
   }
 
   @Patch(':id')

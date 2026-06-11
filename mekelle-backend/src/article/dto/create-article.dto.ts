@@ -16,10 +16,12 @@ import { ContentStatus } from '../../generated/prisma/client';
 /**
  * Shape for POST /articles — the WRITE model a client sends to create an article.
  *
- * Note the relation fields (`authorId`, `categoryId`, `tagIds`) are plain IDs
- * here, not nested objects: the client references existing rows by id, and the
- * service turns them into Prisma `connect` operations. Server-owned columns
- * (`id`, `viewCount`, `createdAt`, `publishedAt`) are intentionally absent.
+ * Relation fields (`categoryId`, `tagIds`) are plain IDs here, not nested
+ * objects: the client references existing rows by id, and the service turns
+ * them into Prisma `connect` operations. Server-owned fields are intentionally
+ * absent — `id`, `viewCount`, `createdAt`, `publishedAt`, and crucially the
+ * `author`, which is taken from the authenticated session, NOT the request body
+ * (otherwise a writer could publish as someone else).
  */
 export class CreateArticleDto {
   @ApiProperty({ example: 'The Best Films of 2023', minLength: 2, maxLength: 120 })
@@ -85,13 +87,6 @@ export class CreateArticleDto {
   @IsInt()
   @Min(0)
   readMinutes?: number;
-
-  @ApiProperty({
-    example: 'cm9author000u8s8p2h9a1bc',
-    description: 'ID of the writer (User) this article belongs to',
-  })
-  @IsString()
-  authorId: string;
 
   @ApiPropertyOptional({
     example: 'cm9cat0000u8s8p2h9a1bc',

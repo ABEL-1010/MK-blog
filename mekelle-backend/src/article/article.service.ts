@@ -25,9 +25,10 @@ export class ArticleService {
     return article;
   }
 
-  async create(dto: CreateArticleDto): Promise<Article> {
+  async create(authorId: string, dto: CreateArticleDto): Promise<Article> {
     // Pull relation ids out of the DTO; the rest are plain scalar columns.
-    const { authorId, categoryId, tagIds, status, ...scalars } = dto;
+    // `authorId` comes from the authenticated session, not the request body.
+    const { categoryId, tagIds, status, ...scalars } = dto;
     try {
       return await this.prisma.article.create({
         data: {
@@ -49,7 +50,8 @@ export class ArticleService {
 
   async update(id: string, dto: UpdateArticleDto): Promise<Article> {
     const current = await this.findOne(id);
-    const { authorId, categoryId, tagIds, status, ...scalars } = dto;
+    // Author is immutable — an article can't be reassigned to another writer.
+    const { categoryId, tagIds, status, ...scalars } = dto;
     try {
       return await this.prisma.article.update({
         where: { id },
@@ -61,7 +63,6 @@ export class ArticleService {
             status === ContentStatus.PUBLISHED && !current.publishedAt
               ? new Date()
               : undefined,
-          author: authorId ? { connect: { id: authorId } } : undefined,
           // categoryId provided → move it; omitted → leave unchanged.
           category: categoryId ? { connect: { id: categoryId } } : undefined,
           // tagIds provided → replace the whole set; omitted → leave unchanged.
