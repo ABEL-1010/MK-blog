@@ -1,0 +1,172 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { UserButton } from "@daveyplate/better-auth-ui";
+import { ListIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { useSession } from "@/lib/auth-client";
+import { useMounted } from "@/hooks/use-mounted";
+import { Logo } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
+
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/authors", label: "Authors" },
+  { href: "/write", label: "Write" },
+];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  const { data: session } = useSession();
+  const user = session?.user;
+  const mounted = useMounted();
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Logo />
+
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-8 md:flex">
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "relative py-2 text-sm font-semibold transition-colors after:absolute after:right-0 after:-bottom-0.5 after:left-0 after:h-px after:origin-center after:scale-x-0 after:bg-primary after:transition-transform",
+                isActive(pathname, item.href)
+                  ? "text-primary after:scale-x-100"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+
+          {/* Auth area — render a stable placeholder until mounted to avoid
+              a hydration mismatch on the session-dependent slot. */}
+          {!mounted ? (
+            <div className="size-9 animate-pulse rounded-full bg-muted" />
+          ) : user ? (
+            <UserButton
+              size="icon"
+              align="end"
+              className="ring-1 ring-border"
+              classNames={{
+                trigger: { base: "rounded-full", avatar: { base: "size-9" } },
+                content: { base: "rounded-lg border-border" },
+              }}
+            />
+          ) : (
+            <>
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="hidden rounded-full px-4 font-semibold md:inline-flex"
+              >
+                <Link href="/auth/sign-in">Sign in</Link>
+              </Button>
+              <Button
+                asChild
+                size="sm"
+                className="hidden rounded-full px-4 md:inline-flex"
+              >
+                <Link href="/auth/sign-up">Sign up</Link>
+              </Button>
+            </>
+          )}
+
+          <MobileNav pathname={pathname} mounted={mounted} signedIn={Boolean(user)} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function MobileNav({
+  pathname,
+  mounted,
+  signedIn,
+}: {
+  pathname: string;
+  mounted: boolean;
+  signedIn: boolean;
+}) {
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Open navigation menu"
+          className="rounded-full text-foreground/80 hover:text-foreground md:hidden"
+        >
+          <ListIcon className="size-5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="right" className="w-[min(88vw,22rem)] gap-0 p-0">
+        <SheetHeader className="border-b border-border/70 px-5 py-4 text-left">
+          <Logo />
+          <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+          <SheetDescription className="sr-only">
+            Mobile navigation links for MK-blog.
+          </SheetDescription>
+        </SheetHeader>
+
+        <nav className="flex flex-1 flex-col gap-1 px-5 py-5">
+          {NAV.map((item) => (
+            <SheetClose key={item.href} asChild>
+              <Link
+                href={item.href}
+                className={cn(
+                  "rounded-lg px-3 py-3 text-sm font-semibold transition-colors",
+                  isActive(pathname, item.href)
+                    ? "bg-primary/10 text-primary"
+                    : "text-foreground/80 hover:bg-muted hover:text-foreground",
+                )}
+              >
+                {item.label}
+              </Link>
+            </SheetClose>
+          ))}
+        </nav>
+
+        {mounted && !signedIn && (
+          <SheetFooter className="border-t border-border/70 px-5 py-5">
+            <SheetClose asChild>
+              <Button asChild variant="outline" className="w-full rounded-full">
+                <Link href="/auth/sign-in">Sign in</Link>
+              </Button>
+            </SheetClose>
+            <SheetClose asChild>
+              <Button asChild className="w-full rounded-full">
+                <Link href="/auth/sign-up">Sign up</Link>
+              </Button>
+            </SheetClose>
+          </SheetFooter>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
