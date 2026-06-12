@@ -32,6 +32,15 @@ export class ArticleService {
     });
   }
 
+  /** A writer's own articles — all statuses, including drafts — newest edits first. */
+  findByAuthor(authorId: string): Promise<ArticleWithRelations[]> {
+    return this.prisma.article.findMany({
+      where: { authorId },
+      orderBy: { updatedAt: 'desc' },
+      include: ARTICLE_INCLUDE,
+    });
+  }
+
   async findOne(id: string): Promise<ArticleWithRelations> {
     const article = await this.prisma.article.findUnique({
       where: { id },

@@ -29,7 +29,9 @@ export default function WritePage() {
 
 function WriteGate() {
   const { data: session, isPending } = useSession();
-  const role = session?.user?.role ?? "";
+  // `role` is added by the Better Auth admin plugin server-side; the client's
+  // inferred user type doesn't include it, so read it through a cast.
+  const role = (session?.user as { role?: string } | undefined)?.role ?? "";
   const canWrite = role.includes("WRITER") || role.includes("ADMIN");
 
   if (isPending) {

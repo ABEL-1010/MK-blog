@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@daveyplate/better-auth-ui";
-import { ListIcon } from "@phosphor-icons/react";
+import { GaugeIcon, ListIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -71,6 +71,14 @@ export function SiteHeader() {
             <UserButton
               size="icon"
               align="end"
+              additionalLinks={[
+                {
+                  href: "/dashboard",
+                  label: "Dashboard",
+                  icon: <GaugeIcon className="size-4" />,
+                  signedIn: true,
+                },
+              ]}
               className="ring-1 ring-border"
               classNames={{
                 trigger: { base: "rounded-full", avatar: { base: "size-9" } },

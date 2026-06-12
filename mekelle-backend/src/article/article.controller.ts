@@ -42,6 +42,18 @@ export class ArticleController {
     return this.articles.findBySlug(slug);
   }
 
+  // Must be declared before the ':id' route so "mine" isn't treated as an id.
+  @Get('mine')
+  @Roles('WRITER', 'ADMIN')
+  @ApiOperation({
+    summary: 'List my articles',
+    description: "Returns the authenticated writer's own articles, including drafts.",
+  })
+  @ApiOkResponse({ type: ArticleResponseDto, isArray: true, description: 'Your articles' })
+  findMine(@CurrentUser('id') authorId: string) {
+    return this.articles.findByAuthor(authorId);
+  }
+
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Get article', description: 'Returns one article by ID.' })

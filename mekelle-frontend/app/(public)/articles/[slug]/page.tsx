@@ -5,8 +5,8 @@ import { useParams } from "next/navigation";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useArticle } from "@/hooks/use-articles";
+import { useSaveToReadingList } from "@/hooks/use-reading-list";
 import { useSession } from "@/lib/auth-client";
-import { axiosInstance } from "@/lib/axios";
 import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +14,7 @@ export default function ArticleDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data: article, isLoading, isError } = useArticle(slug);
   const { data: session } = useSession();
+  const saveToReadingList = useSaveToReadingList();
 
   if (isLoading) {
     return (
@@ -38,7 +39,7 @@ export default function ArticleDetailPage() {
   async function saveForLater() {
     if (!article) return;
     try {
-      await axiosInstance.post("/v1/reading-list", { articleId: article.id });
+      await saveToReadingList.mutateAsync(article.id);
       toast.success("Saved to your reading list");
     } catch {
       toast.error("Couldn't save. Please try again.");

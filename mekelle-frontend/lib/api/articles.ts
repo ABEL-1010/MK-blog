@@ -11,6 +11,11 @@ export async function getArticleBySlug(slug: string): Promise<Article> {
   return data;
 }
 
+export async function listMyArticles(): Promise<Article[]> {
+  const { data } = await axiosInstance.get<Article[]>("/v1/articles/mine");
+  return data;
+}
+
 export async function createArticle(input: ArticleInput): Promise<Article> {
   const { data } = await axiosInstance.post<Article>("/v1/articles", input);
   return data;
