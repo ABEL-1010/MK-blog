@@ -32,6 +32,16 @@ export class ArticleController {
     return this.articles.findAll();
   }
 
+  @Get('by-slug/:slug')
+  @Public()
+  @ApiOperation({ summary: 'Get article by slug', description: 'Returns one article by its slug.' })
+  @ApiParam({ name: 'slug', type: String, example: 'the-best-films-of-2023' })
+  @ApiOkResponse({ type: ArticleResponseDto, description: 'Article found' })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Article was not found' })
+  findBySlug(@Param('slug') slug: string) {
+    return this.articles.findBySlug(slug);
+  }
+
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'Get article', description: 'Returns one article by ID.' })

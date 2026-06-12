@@ -1,5 +1,25 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ContentStatus } from '../../generated/prisma/client';
+import { CategoryResponseDto } from '../../category/dto/category-response.dto';
+import { TagResponseDto } from '../../tag/dto/tag-response.dto';
+
+/** Lightweight author summary embedded in article responses. */
+export class ArticleAuthorDto {
+  @ApiProperty({ example: 'cm9author000u8s8p2h9a1bc' })
+  id: string;
+
+  @ApiProperty({ example: 'Mekelle Writer' })
+  name: string;
+
+  @ApiPropertyOptional({ example: 'https://cdn.example.com/avatars/1.jpg', nullable: true })
+  image: string | null;
+
+  @ApiPropertyOptional({ example: 'mekelle-writer', nullable: true })
+  username: string | null;
+
+  @ApiPropertyOptional({ example: 'Writer & film critic', nullable: true })
+  headline: string | null;
+}
 
 /**
  * Shape for what the API RETURNS for an article — the READ model.
@@ -81,4 +101,13 @@ export class ArticleResponseDto {
 
   @ApiProperty({ example: '2026-06-10T12:00:00.000Z', format: 'date-time' })
   updatedAt: Date;
+
+  @ApiProperty({ type: ArticleAuthorDto, description: 'The writer who authored this article' })
+  author: ArticleAuthorDto;
+
+  @ApiPropertyOptional({ type: CategoryResponseDto, nullable: true })
+  category: CategoryResponseDto | null;
+
+  @ApiProperty({ type: TagResponseDto, isArray: true })
+  tags: TagResponseDto[];
 }

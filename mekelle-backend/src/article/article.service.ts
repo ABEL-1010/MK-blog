@@ -4,33 +4,63 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Article, ContentStatus, Prisma } from '../generated/prisma/client';
+import { ContentStatus, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
+
+// Relations returned with every article so the UI can show the author name,
+// category, and tags without extra round-trips.
+const ARTICLE_INCLUDE = {
+  author: {
+    select: { id: true, name: true, image: true, username: true, headline: true },
+  },
+  category: true,
+  tags: true,
+} satisfies Prisma.ArticleInclude;
+
+type ArticleWithRelations = Prisma.ArticleGetPayload<{ include: typeof ARTICLE_INCLUDE }>;
 
 @Injectable()
 export class ArticleService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll(): Promise<Article[]> {
-    return this.prisma.article.findMany({ orderBy: { createdAt: 'desc' } });
+  findAll(): Promise<ArticleWithRelations[]> {
+    return this.prisma.article.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: ARTICLE_INCLUDE,
+    });
   }
 
-  async findOne(id: string): Promise<Article> {
-    const article = await this.prisma.article.findUnique({ where: { id } });
+  async findOne(id: string): Promise<ArticleWithRelations> {
+    const article = await this.prisma.article.findUnique({
+      where: { id },
+      include: ARTICLE_INCLUDE,
+    });
     if (!article) {
       throw new NotFoundException(`Article ${id} not found`);
     }
     return article;
   }
 
-  async create(authorId: string, dto: CreateArticleDto): Promise<Article> {
+  async findBySlug(slug: string): Promise<ArticleWithRelations> {
+    const article = await this.prisma.article.findUnique({
+      where: { slug },
+      include: ARTICLE_INCLUDE,
+    });
+    if (!article) {
+      throw new NotFoundException(`Article "${slug}" not found`);
+    }
+    return article;
+  }
+
+  async create(authorId: string, dto: CreateArticleDto): Promise<ArticleWithRelations> {
     // Pull relation ids out of the DTO; the rest are plain scalar columns.
     // `authorId` comes from the authenticated session, not the request body.
     const { categoryId, tagIds, status, ...scalars } = dto;
     try {
       return await this.prisma.article.create({
+        include: ARTICLE_INCLUDE,
         data: {
           ...scalars,
           status,
@@ -48,13 +78,14 @@ export class ArticleService {
     }
   }
 
-  async update(id: string, dto: UpdateArticleDto): Promise<Article> {
+  async update(id: string, dto: UpdateArticleDto): Promise<ArticleWithRelations> {
     const current = await this.findOne(id);
     // Author is immutable — an article can't be reassigned to another writer.
     const { categoryId, tagIds, status, ...scalars } = dto;
     try {
       return await this.prisma.article.update({
         where: { id },
+        include: ARTICLE_INCLUDE,
         data: {
           ...scalars,
           status,
@@ -74,9 +105,9 @@ export class ArticleService {
     }
   }
 
-  async remove(id: string): Promise<Article> {
+  async remove(id: string): Promise<ArticleWithRelations> {
     await this.findOne(id);
-    return this.prisma.article.delete({ where: { id } });
+    return this.prisma.article.delete({ where: { id }, include: ARTICLE_INCLUDE });
   }
 
   // publishedAt is server-owned: set it when an article is created as PUBLISHED,

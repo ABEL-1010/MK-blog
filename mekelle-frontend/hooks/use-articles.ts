@@ -1,0 +1,42 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  createArticle,
+  getArticleBySlug,
+  listArticles,
+  updateArticle,
+} from "@/lib/api/articles";
+import type { ArticleInput } from "@/lib/api/types";
+
+export const articleKeys = {
+  all: ["articles"] as const,
+  bySlug: (slug: string) => ["articles", "slug", slug] as const,
+};
+
+export function useArticles() {
+  return useQuery({ queryKey: articleKeys.all, queryFn: listArticles });
+}
+
+export function useArticle(slug: string) {
+  return useQuery({
+    queryKey: articleKeys.bySlug(slug),
+    queryFn: () => getArticleBySlug(slug),
+    enabled: Boolean(slug),
+  });
+}
+
+export function useCreateArticle() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ArticleInput) => createArticle(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: articleKeys.all }),
+  });
+}
+
+export function useUpdateArticle() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: Partial<ArticleInput> }) =>
+      updateArticle(id, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: articleKeys.all }),
+  });
+}
