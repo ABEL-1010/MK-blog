@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AdminUsersModule } from './admin-users/admin-users.module';
 import { ArticleModule } from './article/article.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthorsModule } from './authors/authors.module';
@@ -24,6 +25,7 @@ import { TagModule } from './tag/tag.module';
     ReviewModule,
     EventModule,
     ReadingListModule,
+    AdminUsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

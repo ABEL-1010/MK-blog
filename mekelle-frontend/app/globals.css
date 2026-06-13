@@ -133,5 +133,7 @@
   }
   html {
     @apply font-sans;
+    /* Nudge the whole UI up ~6% (1rem = 17px) so text reads a little larger. */
+    font-size: 17px;
   }
 }

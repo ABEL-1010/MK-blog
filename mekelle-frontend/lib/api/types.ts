@@ -66,6 +66,36 @@ export interface AuthorDetail extends Author {
   articles: Article[];
 }
 
+export type Role = "ADMIN" | "WRITER" | "PUBLIC";
+
+export interface CategoryInput {
+  name: string;
+  slug: string;
+  description?: string;
+}
+
+export interface TagInput {
+  name: string;
+  slug: string;
+}
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  banned: boolean | null;
+  emailVerified: boolean;
+  image: string | null;
+  articleCount: number;
+  createdAt: string;
+}
+
+export interface UpdateUserInput {
+  role?: Role;
+  banned?: boolean;
+}
+
 export interface ArticleInput {
   title: string;
   slug: string;

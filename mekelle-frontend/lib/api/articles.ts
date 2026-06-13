@@ -28,3 +28,7 @@ export async function updateArticle(
   const { data } = await axiosInstance.patch<Article>(`/v1/articles/${id}`, input);
   return data;
 }
+
+export async function deleteArticle(id: string): Promise<void> {
+  await axiosInstance.delete(`/v1/articles/${id}`);
+}

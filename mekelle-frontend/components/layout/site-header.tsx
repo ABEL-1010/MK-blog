@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@daveyplate/better-auth-ui";
-import { GaugeIcon, ListIcon } from "@phosphor-icons/react";
+import { ListIcon, ShieldIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,11 +21,15 @@ import { useMounted } from "@/hooks/use-mounted";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
-const NAV = [
+type NavItem = { href: string; label: string };
+
+const NAV: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/authors", label: "Authors" },
   { href: "/write", label: "Write" },
 ];
+
+const DASHBOARD: NavItem = { href: "/dashboard", label: "Dashboard" };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -35,7 +39,24 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
+  const isAdmin = (user as { role?: string } | undefined)?.role?.includes("ADMIN") ?? false;
   const mounted = useMounted();
+
+  // Dashboard sits in the nav for signed-in users. Gate on `mounted` so the
+  // server and first client render match (session is unknown during SSR).
+  const navItems = mounted && user ? [...NAV, DASHBOARD] : NAV;
+
+  // Admins still reach the console from the avatar menu.
+  const userMenuLinks = isAdmin
+    ? [
+        {
+          href: "/admin",
+          label: "Admin",
+          icon: <ShieldIcon className="size-4" />,
+          signedIn: true,
+        },
+      ]
+    : [];
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/90 backdrop-blur-xl">
@@ -44,12 +65,12 @@ export function SiteHeader() {
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map((item) => (
+          {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "relative py-2 text-sm font-semibold transition-colors after:absolute after:right-0 after:-bottom-0.5 after:left-0 after:h-px after:origin-center after:scale-x-0 after:bg-primary after:transition-transform",
+                "relative py-2 text-base font-semibold transition-colors after:absolute after:right-0 after:-bottom-0.5 after:left-0 after:h-px after:origin-center after:scale-x-0 after:bg-primary after:transition-transform",
                 isActive(pathname, item.href)
                   ? "text-primary after:scale-x-100"
                   : "text-muted-foreground hover:text-foreground",
@@ -71,14 +92,7 @@ export function SiteHeader() {
             <UserButton
               size="icon"
               align="end"
-              additionalLinks={[
-                {
-                  href: "/dashboard",
-                  label: "Dashboard",
-                  icon: <GaugeIcon className="size-4" />,
-                  signedIn: true,
-                },
-              ]}
+              additionalLinks={userMenuLinks}
               className="ring-1 ring-border"
               classNames={{
                 trigger: { base: "rounded-full", avatar: { base: "size-9" } },
@@ -91,21 +105,21 @@ export function SiteHeader() {
                 asChild
                 variant="ghost"
                 size="sm"
-                className="hidden rounded-full px-4 font-semibold md:inline-flex"
+                className="hidden rounded-full px-4 text-sm font-semibold md:inline-flex"
               >
                 <Link href="/auth/sign-in">Sign in</Link>
               </Button>
               <Button
                 asChild
                 size="sm"
-                className="hidden rounded-full px-4 md:inline-flex"
+                className="hidden rounded-full px-4 text-sm md:inline-flex"
               >
                 <Link href="/auth/sign-up">Sign up</Link>
               </Button>
             </>
           )}
 
-          <MobileNav pathname={pathname} mounted={mounted} signedIn={Boolean(user)} />
+          <MobileNav items={navItems} pathname={pathname} mounted={mounted} signedIn={Boolean(user)} />
         </div>
       </div>
     </header>
@@ -113,10 +127,12 @@ export function SiteHeader() {
 }
 
 function MobileNav({
+  items,
   pathname,
   mounted,
   signedIn,
 }: {
+  items: NavItem[];
   pathname: string;
   mounted: boolean;
   signedIn: boolean;
@@ -143,12 +159,12 @@ function MobileNav({
         </SheetHeader>
 
         <nav className="flex flex-1 flex-col gap-1 px-5 py-5">
-          {NAV.map((item) => (
+          {items.map((item) => (
             <SheetClose key={item.href} asChild>
               <Link
                 href={item.href}
                 className={cn(
-                  "rounded-lg px-3 py-3 text-sm font-semibold transition-colors",
+                  "rounded-lg px-3 py-3 text-base font-semibold transition-colors",
                   isActive(pathname, item.href)
                     ? "bg-primary/10 text-primary"
                     : "text-foreground/80 hover:bg-muted hover:text-foreground",

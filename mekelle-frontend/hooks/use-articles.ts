@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createArticle,
+  deleteArticle,
   getArticleBySlug,
   listArticles,
   listMyArticles,
@@ -46,6 +47,17 @@ export function useUpdateArticle() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: Partial<ArticleInput> }) =>
       updateArticle(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: articleKeys.all });
+      queryClient.invalidateQueries({ queryKey: articleKeys.mine });
+    },
+  });
+}
+
+export function useDeleteArticle() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteArticle(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: articleKeys.all });
       queryClient.invalidateQueries({ queryKey: articleKeys.mine });
