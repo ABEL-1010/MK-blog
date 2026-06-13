@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@daveyplate/better-auth-ui";
-import { ListIcon, ShieldIcon } from "@phosphor-icons/react";
+import { ListIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -25,11 +25,13 @@ type NavItem = { href: string; label: string };
 
 const NAV: NavItem[] = [
   { href: "/", label: "Home" },
+  { href: "/editorial", label: "Editorial" },
   { href: "/authors", label: "Authors" },
   { href: "/write", label: "Write" },
 ];
 
-const DASHBOARD: NavItem = { href: "/dashboard", label: "Dashboard" };
+// Admins get a "Dashboard" entry pointing at the admin console.
+const ADMIN_DASHBOARD: NavItem = { href: "/admin", label: "Dashboard" };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -42,21 +44,10 @@ export function SiteHeader() {
   const isAdmin = (user as { role?: string } | undefined)?.role?.includes("ADMIN") ?? false;
   const mounted = useMounted();
 
-  // Dashboard sits in the nav for signed-in users. Gate on `mounted` so the
-  // server and first client render match (session is unknown during SSR).
-  const navItems = mounted && user ? [...NAV, DASHBOARD] : NAV;
-
-  // Admins still reach the console from the avatar menu.
-  const userMenuLinks = isAdmin
-    ? [
-        {
-          href: "/admin",
-          label: "Admin",
-          icon: <ShieldIcon className="size-4" />,
-          signedIn: true,
-        },
-      ]
-    : [];
+  // Admins get a "Dashboard" link (→ the admin console) in the nav, next to
+  // Home / Authors / Write. Gate on `mounted` so the server and first client
+  // render match (session is unknown during SSR).
+  const navItems = mounted && isAdmin ? [...NAV, ADMIN_DASHBOARD] : NAV;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/90 backdrop-blur-xl">
@@ -92,7 +83,6 @@ export function SiteHeader() {
             <UserButton
               size="icon"
               align="end"
-              additionalLinks={userMenuLinks}
               className="ring-1 ring-border"
               classNames={{
                 trigger: { base: "rounded-full", avatar: { base: "size-9" } },

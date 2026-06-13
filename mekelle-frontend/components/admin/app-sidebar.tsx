@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Folder, LayoutDashboard, Shield, Tag, Users } from "lucide-react";
+import { FileText, Folder, LayoutDashboard, Pencil, Shield, Tag, Users } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -17,6 +17,7 @@ import {
 
 const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/editorial", label: "Editorial", icon: Pencil },
   { href: "/admin/articles", label: "Articles", icon: FileText },
   { href: "/admin/categories", label: "Categories", icon: Folder },
   { href: "/admin/tags", label: "Tags", icon: Tag },

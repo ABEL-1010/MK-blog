@@ -63,8 +63,13 @@ function WriteGate() {
 
 function WriteForm() {
   const router = useRouter();
-  const editSlug = useSearchParams().get("edit") ?? "";
+  const searchParams = useSearchParams();
+  const editSlug = searchParams.get("edit") ?? "";
   const isEditing = Boolean(editSlug);
+  const editorialPreset = searchParams.get("editorial") === "1";
+
+  const { data: session } = useSession();
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role?.includes("ADMIN") ?? false;
 
   const { data: existing } = useArticle(editSlug);
   const { data: categories = [] } = useCategories();
@@ -80,6 +85,7 @@ function WriteForm() {
   const [categoryId, setCategoryId] = useState("");
   const [tagIds, setTagIds] = useState<string[]>([]);
   const [status, setStatus] = useState<ContentStatus>("DRAFT");
+  const [editorial, setEditorial] = useState(editorialPreset);
   const [content, setContent] = useState("");
 
   // Prefill when editing an existing article.
@@ -93,6 +99,7 @@ function WriteForm() {
     setCategoryId(existing.categoryId ?? "");
     setTagIds(existing.tags.map((tag) => tag.id));
     setStatus(existing.status);
+    setEditorial(existing.editorial);
     setContent(existing.content);
   }, [isEditing, existing]);
 
@@ -123,6 +130,8 @@ function WriteForm() {
       coverImage: coverImage.trim() || undefined,
       categoryId: categoryId || undefined,
       tagIds: tagIds.length ? tagIds : undefined,
+      // Only admins curate the Editorial Weekly.
+      editorial: isAdmin ? editorial : undefined,
     };
 
     try {
@@ -221,6 +230,23 @@ function WriteForm() {
             </select>
           </Field>
         </div>
+
+        {isAdmin && (
+          <label className="flex items-center gap-3 rounded-lg border border-border px-4 py-3">
+            <input
+              type="checkbox"
+              checked={editorial}
+              onChange={(e) => setEditorial(e.target.checked)}
+              className="size-4 accent-foreground"
+            />
+            <span className="text-sm">
+              <span className="font-medium text-foreground">Editorial Weekly</span>
+              <span className="block text-xs text-muted-foreground">
+                Feature this article in the Editorial Weekly section.
+              </span>
+            </span>
+          </label>
+        )}
 
         {tags.length > 0 && (
           <Field label="Tags">

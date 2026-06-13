@@ -167,6 +167,7 @@ model Article {
   coverImage  String?
   status      ContentStatus @default(DRAFT)
   featured    Boolean       @default(false)
+  editorial   Boolean       @default(false) // part of the "Editorial Weekly"
   viewCount   Int           @default(0)
   readMinutes Int? // estimated reading time
   publishedAt DateTime?
@@ -186,6 +187,7 @@ model Article {
   @@index([categoryId])
   @@index([status, publishedAt]) // published feed, ordered by date
   @@index([featured]) // featured articles
+  @@index([editorial]) // editorial weekly
   @@index([viewCount]) // most viewed
   @@map("article")
 }

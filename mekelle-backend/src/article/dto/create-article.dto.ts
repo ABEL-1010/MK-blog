@@ -82,6 +82,15 @@ export class CreateArticleDto {
   @IsBoolean()
   featured?: boolean;
 
+  @ApiPropertyOptional({
+    example: false,
+    default: false,
+    description: 'Mark as part of the Editorial Weekly',
+  })
+  @IsOptional()
+  @IsBoolean()
+  editorial?: boolean;
+
   @ApiPropertyOptional({ example: 6, minimum: 0, description: 'Estimated reading time in minutes' })
   @IsOptional()
   @IsInt()

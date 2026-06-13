@@ -72,6 +72,9 @@ export class ArticleResponseDto {
   @ApiProperty({ example: false, description: 'Whether the article is featured' })
   featured: boolean;
 
+  @ApiProperty({ example: false, description: 'Whether the article is part of the Editorial Weekly' })
+  editorial: boolean;
+
   @ApiProperty({ example: 0, description: 'Number of times the article has been viewed' })
   viewCount: number;
 

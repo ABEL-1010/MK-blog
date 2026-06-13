@@ -35,6 +35,7 @@ export interface Article {
   coverImage: string | null;
   status: ContentStatus;
   featured: boolean;
+  editorial: boolean;
   viewCount: number;
   readMinutes: number | null;
   publishedAt: string | null;
@@ -104,6 +105,7 @@ export interface ArticleInput {
   coverImage?: string;
   status?: ContentStatus;
   featured?: boolean;
+  editorial?: boolean;
   readMinutes?: number;
   categoryId?: string;
   tagIds?: string[];
