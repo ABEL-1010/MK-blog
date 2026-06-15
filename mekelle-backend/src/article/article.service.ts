@@ -119,6 +119,14 @@ export class ArticleService {
     return this.prisma.article.delete({ where: { id }, include: ARTICLE_INCLUDE });
   }
 
+  /** Record a read. updateMany is a no-op (not a 404) when the id doesn't exist. */
+  async incrementViews(id: string): Promise<void> {
+    await this.prisma.article.updateMany({
+      where: { id },
+      data: { viewCount: { increment: 1 } },
+    });
+  }
+
   // publishedAt is server-owned: set it when an article is created as PUBLISHED,
   // otherwise leave it null (drafts have no publish date).
   private publishedAtFor(status?: ContentStatus): Date | undefined {

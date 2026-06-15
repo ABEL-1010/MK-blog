@@ -32,3 +32,7 @@ export async function updateArticle(
 export async function deleteArticle(id: string): Promise<void> {
   await axiosInstance.delete(`/v1/articles/${id}`);
 }
+
+export async function recordArticleView(id: string): Promise<void> {
+  await axiosInstance.post(`/v1/articles/${id}/view`);
+}

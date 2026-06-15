@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Badge } from "@/components/ui/badge";
@@ -72,7 +73,11 @@ export default function AdminUsersPage() {
             ) : (
               users.map((user) => (
                 <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.name}</TableCell>
+                  <TableCell className="font-medium">
+                    <Link href={`/admin/users/${user.id}`} className="hover:underline">
+                      {user.name}
+                    </Link>
+                  </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{user.email}</TableCell>
                   <TableCell>
                     <Badge variant={roleVariant(user.role)}>{user.role}</Badge>

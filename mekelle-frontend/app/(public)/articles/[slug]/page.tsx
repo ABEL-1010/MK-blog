@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useArticle } from "@/hooks/use-articles";
 import { useSaveToReadingList } from "@/hooks/use-reading-list";
+import { recordArticleView } from "@/lib/api/articles";
 import { useSession } from "@/lib/auth-client";
 import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,15 @@ export default function ArticleDetailPage() {
   const { data: article, isLoading, isError } = useArticle(slug);
   const { data: session } = useSession();
   const saveToReadingList = useSaveToReadingList();
+
+  // Record one view per loaded article (guard against React's double-invoke).
+  const viewedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (article && viewedRef.current !== article.id) {
+      viewedRef.current = article.id;
+      void recordArticleView(article.id).catch(() => {});
+    }
+  }, [article]);
 
   if (isLoading) {
     return (

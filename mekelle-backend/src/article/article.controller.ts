@@ -1,8 +1,9 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -75,6 +76,19 @@ export class ArticleController {
   @ApiConflictResponse({ type: ErrorResponseDto, description: 'Slug already exists' })
   create(@CurrentUser('id') authorId: string, @Body() dto: CreateArticleDto) {
     return this.articles.create(authorId, dto);
+  }
+
+  @Post(':id/view')
+  @Public()
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Record a view',
+    description: 'Increments the article view count by one.',
+  })
+  @ApiParam({ name: 'id', type: String, example: 'cm9x7v6yx0000u8s8p2h9a1bc' })
+  @ApiNoContentResponse({ description: 'View recorded' })
+  recordView(@Param('id') id: string) {
+    return this.articles.incrementViews(id);
   }
 
   @Patch(':id')

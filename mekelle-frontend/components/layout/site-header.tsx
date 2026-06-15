@@ -30,9 +30,6 @@ const NAV: NavItem[] = [
   { href: "/write", label: "Write" },
 ];
 
-// Admins get a "Dashboard" entry pointing at the admin console.
-const ADMIN_DASHBOARD: NavItem = { href: "/admin", label: "Dashboard" };
-
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
@@ -41,13 +38,17 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
-  const isAdmin = (user as { role?: string } | undefined)?.role?.includes("ADMIN") ?? false;
+  const role = (user as { role?: string } | undefined)?.role ?? "";
+  const isAdmin = role.includes("ADMIN");
+  const isWriter = isAdmin || role.includes("WRITER");
   const mounted = useMounted();
 
-  // Admins get a "Dashboard" link (→ the admin console) in the nav, next to
-  // Home / Authors / Write. Gate on `mounted` so the server and first client
-  // render match (session is unknown during SSR).
-  const navItems = mounted && isAdmin ? [...NAV, ADMIN_DASHBOARD] : NAV;
+  // Writers and admins get a "Dashboard" link in the nav, next to
+  // Home / Authors / Write. Admins land in the admin console, writers in their
+  // personal dashboard. Gate on `mounted` so the server and first client render
+  // match (the session is unknown during SSR).
+  const dashboardItem: NavItem = { href: isAdmin ? "/admin" : "/dashboard", label: "Dashboard" };
+  const navItems = mounted && isWriter ? [...NAV, dashboardItem] : NAV;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/90 backdrop-blur-xl">

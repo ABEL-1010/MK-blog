@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client';
+import { ContentStatus, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 
@@ -27,6 +27,81 @@ export class AdminUsersService {
       ...user,
       articleCount: _count.articles,
     }));
+  }
+
+  /** Full profile + activity breakdown for one user. */
+  async findOneDetail(id: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        banned: true,
+        emailVerified: true,
+        image: true,
+        createdAt: true,
+        username: true,
+        bio: true,
+        headline: true,
+        location: true,
+        website: true,
+        twitter: true,
+        instagram: true,
+        _count: {
+          select: { articles: true, reviews: true, readingList: true, events: true },
+        },
+        articles: {
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            status: true,
+            featured: true,
+            editorial: true,
+            viewCount: true,
+            createdAt: true,
+            publishedAt: true,
+            category: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException(`User ${id} not found`);
+    }
+
+    const { _count, articles, ...profile } = user;
+
+    const publishedCount = articles.filter((a) => a.status === ContentStatus.PUBLISHED).length;
+    const draftCount = articles.filter((a) => a.status === ContentStatus.DRAFT).length;
+    const totalViews = articles.reduce((sum, a) => sum + a.viewCount, 0);
+
+    // Articles grouped by category (Uncategorized for those without one).
+    const categoryMap = new Map<string, number>();
+    for (const article of articles) {
+      const name = article.category?.name ?? 'Uncategorized';
+      categoryMap.set(name, (categoryMap.get(name) ?? 0) + 1);
+    }
+    const byCategory = [...categoryMap.entries()]
+      .map(([category, count]) => ({ category, count }))
+      .sort((a, b) => b.count - a.count);
+
+    return {
+      ...profile,
+      articleCount: _count.articles,
+      reviewCount: _count.reviews,
+      readingListCount: _count.readingList,
+      eventCount: _count.events,
+      publishedCount,
+      draftCount,
+      totalViews,
+      byCategory,
+      recentArticles: articles.slice(0, 10),
+    };
   }
 
   async update(id: string, dto: UpdateUserDto) {

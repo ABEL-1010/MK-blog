@@ -97,6 +97,44 @@ export interface UpdateUserInput {
   banned?: boolean;
 }
 
+export interface AdminUserDetail {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  banned: boolean | null;
+  emailVerified: boolean;
+  image: string | null;
+  username: string | null;
+  bio: string | null;
+  headline: string | null;
+  location: string | null;
+  website: string | null;
+  twitter: string | null;
+  instagram: string | null;
+  articleCount: number;
+  publishedCount: number;
+  draftCount: number;
+  totalViews: number;
+  reviewCount: number;
+  readingListCount: number;
+  eventCount: number;
+  byCategory: { category: string; count: number }[];
+  recentArticles: {
+    id: string;
+    title: string;
+    slug: string;
+    status: ContentStatus;
+    featured: boolean;
+    editorial: boolean;
+    viewCount: number;
+    createdAt: string;
+    publishedAt: string | null;
+    category: { id: string; name: string } | null;
+  }[];
+  createdAt: string;
+}
+
 export interface ArticleInput {
   title: string;
   slug: string;

@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch } from '@nestjs/c
 import {
   ApiBadRequestResponse,
   ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -10,6 +11,7 @@ import {
 import { Roles } from '../auth/auth.decorators';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
 import { AdminUsersService } from './admin-users.service';
+import { AdminUserDetailDto } from './dto/admin-user-detail.dto';
 import { AdminUserResponseDto } from './dto/admin-user-response.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
@@ -25,6 +27,19 @@ export class AdminUsersController {
   @ApiOkResponse({ type: AdminUserResponseDto, isArray: true, description: 'All users' })
   findAll() {
     return this.users.findAll();
+  }
+
+  @Get(':id')
+  @Roles('ADMIN')
+  @ApiOperation({
+    summary: 'Get a user',
+    description: 'Full profile and activity breakdown for one user. Admin only.',
+  })
+  @ApiParam({ name: 'id', type: String, example: 'cm9user000u8s8p2h9a1bc' })
+  @ApiOkResponse({ type: AdminUserDetailDto, description: 'User detail' })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'User was not found' })
+  findOne(@Param('id') id: string) {
+    return this.users.findOneDetail(id);
   }
 
   @Patch(':id')

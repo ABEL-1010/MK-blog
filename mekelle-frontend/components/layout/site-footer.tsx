@@ -1,65 +1,40 @@
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
-import { Logo } from "./logo"
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Logo } from "./logo";
 
 const LINKS = [
   {
-    title: "Platform",
+    title: "Explore",
     items: [
-      { href: "/tokenomics", label: "Tokenomics" },
-      { href: "/roadmap", label: "Roadmap" },
-      { href: "/about", label: "About" },
+      { href: "/articles", label: "Articles" },
+      { href: "/editorial", label: "Editorial" },
+      { href: "/authors", label: "Authors" },
     ],
   },
   {
     title: "Account",
     items: [
       { href: "/auth/sign-in", label: "Sign in" },
-      { href: "/auth/sign-up", label: "Register" },
-      { href: "/dashboard", label: "Dashboard" },
+      { href: "/auth/sign-up", label: "Sign up" },
+      { href: "/write", label: "Write" },
     ],
   },
-]
-
-const SIGNALS = [
-  { label: "Network", value: "Base ecosystem" },
-  { label: "Supply", value: "888,888,888 capped" },
-  { label: "Structure", value: "Swiss-built" },
-]
+];
 
 export function SiteFooter() {
   return (
-    <footer
-      id="footer"
-      className="relative overflow-hidden border-t bg-[linear-gradient(180deg,color-mix(in_oklch,var(--primary)_5%,transparent)_0%,transparent_45%)]"
-    >
-      <div className="relative mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-        <div className="mb-10 grid gap-3 border-b pb-8 sm:grid-cols-3">
-          {SIGNALS.map((signal) => (
-            <div
-              key={signal.label}
-              className="border border-border/70 bg-card/55 px-4 py-3 backdrop-blur dark:bg-white/[0.03]"
-            >
-              <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
-                {signal.label}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-foreground">
-                {signal.value}
-              </p>
-            </div>
-          ))}
-        </div>
-
+    <footer id="footer" className="border-t border-border/70">
+      <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
         <div className="grid gap-10 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr] lg:gap-16">
           <div className="max-w-md">
             <Logo />
             <p className="mt-5 text-base leading-7 text-muted-foreground">
-              PTGR Token brings onboarding, token insights, and investor access
-              into one focused platform.
+              A minimalist platform for deep reading and focused writing. Share
+              ideas, elevate the discourse.
             </p>
             <Link
               href="/auth/sign-up"
-              className="mt-6 inline-flex h-10 items-center gap-2 border border-primary/35 bg-primary/10 px-4 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-colors hover:bg-foreground/90"
             >
               Get started
               <ArrowRight className="size-4" />
@@ -68,7 +43,7 @@ export function SiteFooter() {
 
           {LINKS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h3 className="text-sm font-semibold tracking-[0.18em] text-foreground uppercase">
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-foreground">
                 {col.title}
               </h3>
               <ul className="mt-5 space-y-3">
@@ -76,7 +51,7 @@ export function SiteFooter() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {item.label}
                     </Link>
@@ -87,13 +62,11 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            &copy; {new Date().getFullYear()} PTGR Token. All rights reserved.
-          </p>
-          <p>Made in Switzerland. Built for digital-asset investors.</p>
+        <div className="mt-12 flex flex-col gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; {new Date().getFullYear()} MK-blog. All rights reserved.</p>
+          <p>Built for readers and writers.</p>
         </div>
       </div>
     </footer>
-  )
+  );
 }

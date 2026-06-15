@@ -1,12 +1,12 @@
 import Link from "next/link";
+import { AuthorsLoop } from "@/components/public/authors-loop";
+import { HeroHeading } from "@/components/public/hero-heading";
 
 export default function Hero() {
   return (
     <section className="flex flex-1 items-center justify-center px-6 py-32">
-      <div className="flex max-w-2xl flex-col items-center gap-8 text-center">
-        <h1 className="text-balance text-4xl font-semibold leading-tight tracking-tight text-black sm:text-5xl dark:text-zinc-50">
-          Share ideas, elevate the discourse.
-        </h1>
+      <div className="flex w-full max-w-2xl flex-col items-center gap-8 text-center">
+        <HeroHeading text="Share ideas, elevate the discourse." />
         <p className="max-w-xl text-pretty text-lg leading-8 text-zinc-600 dark:text-zinc-400">
           Lumina is a minimalist platform designed for deep reading and focused
           writing. Collaborate seamlessly with remote teams, eliminate
@@ -27,6 +27,8 @@ export default function Hero() {
             Write
           </Link>
         </div>
+
+        <AuthorsLoop />
       </div>
     </section>
   );

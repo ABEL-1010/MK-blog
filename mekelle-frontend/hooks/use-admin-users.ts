@@ -1,11 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteUser, listUsers, updateUser } from "@/lib/api/admin-users";
+import { deleteUser, getUser, listUsers, updateUser } from "@/lib/api/admin-users";
 import type { UpdateUserInput } from "@/lib/api/types";
 
-const userKeys = { all: ["admin", "users"] as const };
+const userKeys = {
+  all: ["admin", "users"] as const,
+  byId: (id: string) => ["admin", "users", id] as const,
+};
 
 export function useUsers(enabled = true) {
   return useQuery({ queryKey: userKeys.all, queryFn: listUsers, enabled });
+}
+
+export function useUser(id: string) {
+  return useQuery({
+    queryKey: userKeys.byId(id),
+    queryFn: () => getUser(id),
+    enabled: Boolean(id),
+  });
 }
 
 export function useUpdateUser() {
