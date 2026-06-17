@@ -29,8 +29,6 @@ const statusVariant: Record<ContentStatus, "default" | "secondary" | "outline"> 
 
 export default function DashboardPage() {
   const { data: session, isPending } = useSession();
-  const role = (session?.user as { role?: string } | undefined)?.role ?? "";
-  const isWriter = role.includes("WRITER") || role.includes("ADMIN");
 
   if (isPending) {
     return <div className="mx-auto max-w-5xl px-4 py-20" />;
@@ -56,17 +54,15 @@ export default function DashboardPage() {
         <p className="mt-2 text-muted-foreground">Your work and your reading list.</p>
       </header>
 
-      <Tabs defaultValue={isWriter ? "articles" : "reading"}>
+      <Tabs defaultValue="articles">
         <TabsList>
-          {isWriter && <TabsTrigger value="articles">My articles</TabsTrigger>}
+          <TabsTrigger value="articles">My articles</TabsTrigger>
           <TabsTrigger value="reading">Reading list</TabsTrigger>
         </TabsList>
 
-        {isWriter && (
-          <TabsContent value="articles" className="mt-6">
-            <MyArticles />
-          </TabsContent>
-        )}
+        <TabsContent value="articles" className="mt-6">
+          <MyArticles />
+        </TabsContent>
 
         <TabsContent value="reading" className="mt-6">
           <ReadingList />

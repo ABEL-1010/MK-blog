@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
+import { Paginator } from "@/components/common/paginator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -29,6 +31,11 @@ export default function AdminArticlesPage() {
   const { data: articles = [], isLoading } = useArticles();
   const updateArticle = useUpdateArticle();
   const deleteArticle = useDeleteArticle();
+
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const pageCount = Math.max(1, Math.ceil(articles.length / pageSize));
+  const paged = articles.slice((page - 1) * pageSize, page * pageSize);
 
   async function toggleFeatured(id: string, featured: boolean) {
     try {
@@ -81,7 +88,7 @@ export default function AdminArticlesPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              articles.map((article) => (
+              paged.map((article) => (
                 <TableRow key={article.id}>
                   <TableCell className="max-w-xs">
                     <Link href={`/articles/${article.slug}`} className="font-medium hover:underline">
@@ -127,6 +134,16 @@ export default function AdminArticlesPage() {
           </TableBody>
         </Table>
       </div>
+
+      {!isLoading && articles.length > 0 && (
+        <Paginator
+          page={page}
+          pageCount={pageCount}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
+      )}
     </div>
   );
 }

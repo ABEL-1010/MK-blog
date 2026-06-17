@@ -10,7 +10,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { CurrentUser, Public, Roles } from '../auth/auth.decorators';
+import { CurrentUser, Public } from '../auth/auth.decorators';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
 import { ArticleService } from './article.service';
 import { ArticleResponseDto } from './dto/article-response.dto';
@@ -45,10 +45,9 @@ export class ArticleController {
 
   // Must be declared before the ':id' route so "mine" isn't treated as an id.
   @Get('mine')
-  @Roles('WRITER', 'ADMIN')
   @ApiOperation({
     summary: 'List my articles',
-    description: "Returns the authenticated writer's own articles, including drafts.",
+    description: "Returns the authenticated user's own articles, including drafts.",
   })
   @ApiOkResponse({ type: ArticleResponseDto, isArray: true, description: 'Your articles' })
   findMine(@CurrentUser('id') authorId: string) {
@@ -66,8 +65,7 @@ export class ArticleController {
   }
 
   @Post()
-  @Roles('WRITER', 'ADMIN')
-  @ApiOperation({ summary: 'Create article', description: 'Creates a new article. Writers and admins only.' })
+  @ApiOperation({ summary: 'Create article', description: 'Creates a new article. Any signed-in user.' })
   @ApiCreatedResponse({ type: ArticleResponseDto, description: 'Article created' })
   @ApiBadRequestResponse({
     type: ErrorResponseDto,
@@ -92,8 +90,7 @@ export class ArticleController {
   }
 
   @Patch(':id')
-  @Roles('WRITER', 'ADMIN')
-  @ApiOperation({ summary: 'Update article', description: 'Partially updates an article. Writers and admins only.' })
+  @ApiOperation({ summary: 'Update article', description: 'Update an article. Owner or admin only.' })
   @ApiParam({ name: 'id', type: String, example: 'cm9x7v6yx0000u8s8p2h9a1bc' })
   @ApiOkResponse({ type: ArticleResponseDto, description: 'Article updated' })
   @ApiBadRequestResponse({
@@ -102,17 +99,24 @@ export class ArticleController {
   })
   @ApiConflictResponse({ type: ErrorResponseDto, description: 'Slug already exists' })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Article was not found' })
-  update(@Param('id') id: string, @Body() dto: UpdateArticleDto) {
-    return this.articles.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateArticleDto,
+    @CurrentUser() user: { id: string; role?: string },
+  ) {
+    return this.articles.update(id, dto, toActor(user));
   }
 
   @Delete(':id')
-  @Roles('WRITER', 'ADMIN')
-  @ApiOperation({ summary: 'Delete article', description: 'Deletes an article by ID. Writers and admins only.' })
+  @ApiOperation({ summary: 'Delete article', description: 'Delete an article by ID. Owner or admin only.' })
   @ApiParam({ name: 'id', type: String, example: 'cm9x7v6yx0000u8s8p2h9a1bc' })
   @ApiOkResponse({ type: ArticleResponseDto, description: 'Article deleted' })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Article was not found' })
-  remove(@Param('id') id: string) {
-    return this.articles.remove(id);
+  remove(@Param('id') id: string, @CurrentUser() user: { id: string; role?: string }) {
+    return this.articles.remove(id, toActor(user));
   }
+}
+
+function toActor(user: { id: string; role?: string }) {
+  return { id: user.id, isAdmin: String(user.role ?? '').includes('ADMIN') };
 }

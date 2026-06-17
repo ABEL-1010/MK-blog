@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@daveyplate/better-auth-ui";
-import { ListIcon } from "@phosphor-icons/react";
+import { ListIcon, UserIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -25,8 +25,7 @@ type NavItem = { href: string; label: string };
 
 const NAV: NavItem[] = [
   { href: "/", label: "Home" },
-  { href: "/editorial", label: "Editorial" },
-  { href: "/authors", label: "Authors" },
+  { href: "/articles", label: "Articles" },
   { href: "/write", label: "Write" },
 ];
 
@@ -38,17 +37,15 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
-  const role = (user as { role?: string } | undefined)?.role ?? "";
-  const isAdmin = role.includes("ADMIN");
-  const isWriter = isAdmin || role.includes("WRITER");
+  const isAdmin = (user as { role?: string } | undefined)?.role?.includes("ADMIN") ?? false;
   const mounted = useMounted();
 
-  // Writers and admins get a "Dashboard" link in the nav, next to
-  // Home / Authors / Write. Admins land in the admin console, writers in their
-  // personal dashboard. Gate on `mounted` so the server and first client render
-  // match (the session is unknown during SSR).
+  // Any signed-in user gets a "Dashboard" link in the nav, next to
+  // Home / Articles / Write. Admins land in the admin console, everyone else in
+  // their personal dashboard. Gate on `mounted` so the server and first client
+  // render match (the session is unknown during SSR).
   const dashboardItem: NavItem = { href: isAdmin ? "/admin" : "/dashboard", label: "Dashboard" };
-  const navItems = mounted && isWriter ? [...NAV, dashboardItem] : NAV;
+  const navItems = mounted && user ? [...NAV, dashboardItem] : NAV;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/90 backdrop-blur-xl">
@@ -84,6 +81,14 @@ export function SiteHeader() {
             <UserButton
               size="icon"
               align="end"
+              additionalLinks={[
+                {
+                  href: "/profile",
+                  label: "Profile",
+                  icon: <UserIcon className="size-4" />,
+                  signedIn: true,
+                },
+              ]}
               className="ring-1 ring-border"
               classNames={{
                 trigger: { base: "rounded-full", avatar: { base: "size-9" } },

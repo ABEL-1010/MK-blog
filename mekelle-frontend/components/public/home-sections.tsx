@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import { ArticleCard } from "@/components/article/article-card";
+import { FeaturedArticles } from "@/components/article/featured-articles";
 import { useArticles } from "@/hooks/use-articles";
 import type { Article } from "@/lib/api/types";
 
@@ -24,21 +25,7 @@ export function HomeSections() {
       <div className="grid gap-8 lg:grid-cols-4">
         <section className="lg:col-span-3">
           <SectionHeader title="Featured" />
-          {isLoading ? (
-            <div className="grid gap-6 sm:grid-cols-2">
-              {Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className="h-72 animate-pulse rounded-xl bg-muted" />
-              ))}
-            </div>
-          ) : featured.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No featured articles yet.</p>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2">
-              {featured.map((article) => (
-                <ArticleCard key={article.id} article={article} />
-              ))}
-            </div>
-          )}
+          <FeaturedArticles articles={featured} isLoading={isLoading} />
         </section>
 
         <aside className="lg:col-span-1">

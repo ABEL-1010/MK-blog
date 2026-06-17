@@ -1,10 +1,12 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { ContentStatus, Prisma } from '../generated/prisma/client';
+import { FeedService } from '../feed/feed.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
@@ -23,7 +25,21 @@ type ArticleWithRelations = Prisma.ArticleGetPayload<{ include: typeof ARTICLE_I
 
 @Injectable()
 export class ArticleService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly feed: FeedService,
+  ) {}
+
+  // Broadcast a "just published" event to live-feed listeners.
+  private notifyPublished(article: ArticleWithRelations): void {
+    this.feed.publishArticle({
+      id: article.id,
+      slug: article.slug,
+      title: article.title,
+      author: { name: article.author.name, image: article.author.image },
+      category: article.category ? { name: article.category.name } : null,
+    });
+  }
 
   findAll(): Promise<ArticleWithRelations[]> {
     return this.prisma.article.findMany({
@@ -68,7 +84,7 @@ export class ArticleService {
     // `authorId` comes from the authenticated session, not the request body.
     const { categoryId, tagIds, status, ...scalars } = dto;
     try {
-      return await this.prisma.article.create({
+      const article = await this.prisma.article.create({
         include: ARTICLE_INCLUDE,
         data: {
           ...scalars,
@@ -82,17 +98,27 @@ export class ArticleService {
             : undefined,
         },
       });
+      if (article.status === ContentStatus.PUBLISHED) {
+        this.notifyPublished(article);
+      }
+      return article;
     } catch (error) {
       throw this.mapWriteError(error);
     }
   }
 
-  async update(id: string, dto: UpdateArticleDto): Promise<ArticleWithRelations> {
+  async update(
+    id: string,
+    dto: UpdateArticleDto,
+    actor: { id: string; isAdmin: boolean },
+  ): Promise<ArticleWithRelations> {
     const current = await this.findOne(id);
+    this.assertCanModify(current.authorId, actor);
     // Author is immutable — an article can't be reassigned to another writer.
     const { categoryId, tagIds, status, ...scalars } = dto;
+    const wasPublished = current.status === ContentStatus.PUBLISHED;
     try {
-      return await this.prisma.article.update({
+      const article = await this.prisma.article.update({
         where: { id },
         include: ARTICLE_INCLUDE,
         data: {
@@ -109,14 +135,30 @@ export class ArticleService {
           tags: tagIds ? { set: tagIds.map((tagId) => ({ id: tagId })) } : undefined,
         },
       });
+      // Notify only on the draft → published transition (not on every edit).
+      if (!wasPublished && article.status === ContentStatus.PUBLISHED) {
+        this.notifyPublished(article);
+      }
+      return article;
     } catch (error) {
       throw this.mapWriteError(error);
     }
   }
 
-  async remove(id: string): Promise<ArticleWithRelations> {
-    await this.findOne(id);
+  async remove(
+    id: string,
+    actor: { id: string; isAdmin: boolean },
+  ): Promise<ArticleWithRelations> {
+    const current = await this.findOne(id);
+    this.assertCanModify(current.authorId, actor);
     return this.prisma.article.delete({ where: { id }, include: ARTICLE_INCLUDE });
+  }
+
+  // A writer may only modify their own articles; admins may modify any.
+  private assertCanModify(authorId: string, actor: { id: string; isAdmin: boolean }): void {
+    if (!actor.isAdmin && authorId !== actor.id) {
+      throw new ForbiddenException('You can only modify your own articles');
+    }
   }
 
   /** Record a read. updateMany is a no-op (not a 404) when the id doesn't exist. */

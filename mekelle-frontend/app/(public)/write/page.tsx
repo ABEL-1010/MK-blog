@@ -29,31 +29,18 @@ export default function WritePage() {
 
 function WriteGate() {
   const { data: session, isPending } = useSession();
-  // `role` is added by the Better Auth admin plugin server-side; the client's
-  // inferred user type doesn't include it, so read it through a cast.
-  const role = (session?.user as { role?: string } | undefined)?.role ?? "";
-  const canWrite = role.includes("WRITER") || role.includes("ADMIN");
 
   if (isPending) {
     return <div className="mx-auto max-w-3xl px-4 py-20" />;
   }
 
+  // Anyone signed in can write.
   if (!session?.user) {
     return (
       <CenteredNotice
         title="Sign in to write"
-        body="You need a writer account to publish on MK-blog."
+        body="Create an account or sign in to start publishing on MK-blog."
         action={{ href: "/auth/sign-in", label: "Sign in" }}
-      />
-    );
-  }
-
-  if (!canWrite) {
-    return (
-      <CenteredNotice
-        title="Writer access required"
-        body="Your account doesn't have permission to publish. Ask an admin to grant you the WRITER role."
-        action={{ href: "/", label: "Back home" }}
       />
     );
   }

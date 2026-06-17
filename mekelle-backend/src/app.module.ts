@@ -8,7 +8,9 @@ import { AuthModule } from './auth/auth.module';
 import { AuthorsModule } from './authors/authors.module';
 import { CategoryModule } from './category/category.module';
 import { EventModule } from './event/event.module';
+import { FeedModule } from './feed/feed.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProfileModule } from './profile/profile.module';
 import { ReadingListModule } from './reading-list/reading-list.module';
 import { ReviewModule } from './review/review.module';
 import { TagModule } from './tag/tag.module';
@@ -24,7 +26,9 @@ import { TagModule } from './tag/tag.module';
     ArticleModule,
     ReviewModule,
     EventModule,
+    FeedModule,
     ReadingListModule,
+    ProfileModule,
     AdminUsersModule,
   ],
   controllers: [AppController],

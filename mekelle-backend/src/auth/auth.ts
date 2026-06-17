@@ -26,8 +26,9 @@ export function createAuth(prisma: PrismaClient) {
 
     plugins: [
       adminPlugin({
-        // New sign-ups are readers; admins are flagged for admin-only endpoints.
-        defaultRole: 'PUBLIC',
+        // Everyone who registers can write by default; admins are flagged for
+        // admin-only endpoints. PUBLIC remains available as a demote/read-only role.
+        defaultRole: 'WRITER',
         adminRoles: ['ADMIN'],
       }),
     ],

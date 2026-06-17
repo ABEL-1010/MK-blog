@@ -1,17 +1,27 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { Article, Prisma, ReadingListItem } from '../generated/prisma/client';
+import { Prisma, ReadingListItem } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class ReadingListService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** The articles a user has saved, newest save first. */
-  async findMyList(userId: string): Promise<Article[]> {
+  /** The articles a user has saved, newest save first (with author/category/tags). */
+  async findMyList(userId: string) {
     const items = await this.prisma.readingListItem.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
-      include: { article: true },
+      include: {
+        article: {
+          include: {
+            author: {
+              select: { id: true, name: true, image: true, username: true, headline: true },
+            },
+            category: true,
+            tags: true,
+          },
+        },
+      },
     });
     return items.map((item) => item.article);
   }

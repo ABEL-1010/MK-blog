@@ -35,9 +35,12 @@ export function AuthorsLoop() {
 
   return (
     <div className="mt-6 w-full">
-      <p className="mb-4 text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-        Our writers
-      </p>
+      <Link
+        href="/authors"
+        className="mb-4 block text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+      >
+        See all writers
+      </Link>
       <div className="relative h-20 w-full">
         <LogoLoop
           logos={logos}
