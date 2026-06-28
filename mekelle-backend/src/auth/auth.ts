@@ -1,14 +1,30 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { admin as adminPlugin } from 'better-auth/plugins';
+import { admin as adminPlugin, magicLink } from 'better-auth/plugins';
 import type { PrismaClient } from '../generated/prisma/client';
+import {
+  sendMagicLinkEmail,
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+} from '../email/mailer';
+
+// Google sign-in is enabled only when credentials are present, so the app still
+// boots cleanly in dev without them.
+function getSocialProviders() {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return undefined;
+  return {
+    google: { clientId, clientSecret, prompt: 'select_account' as const },
+  };
+}
 
 /**
  * Better Auth server instance for the Mekelle blog.
  *
- * Intentionally minimal for now: email + password, plus the admin plugin so
- * users carry a `role` (ADMIN / WRITER / PUBLIC) that our RolesGuard reads.
- * Magic-link, social login and email delivery are deferred.
+ * Supports: email + password, Google sign-in, passwordless magic links,
+ * email verification, and password reset. The admin plugin gives each user a
+ * `role` (ADMIN / WRITER / PUBLIC) read by our RolesGuard.
  */
 export function createAuth(prisma: PrismaClient) {
   return betterAuth({
@@ -18,10 +34,28 @@ export function createAuth(prisma: PrismaClient) {
 
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
 
+    socialProviders: getSocialProviders(),
+    account: {
+      accountLinking: {
+        trustedProviders: ['google'],
+      },
+    },
+
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,
       minPasswordLength: 8,
+      sendResetPassword: async ({ user, url }) => {
+        await sendPasswordResetEmail({ email: user.email, url });
+      },
+    },
+
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url }) => {
+        await sendVerificationEmail({ email: user.email, url });
+      },
     },
 
     plugins: [
@@ -30,6 +64,12 @@ export function createAuth(prisma: PrismaClient) {
         // admin-only endpoints. PUBLIC remains available as a demote/read-only role.
         defaultRole: 'WRITER',
         adminRoles: ['ADMIN'],
+      }),
+      magicLink({
+        expiresIn: Number(process.env.MAGIC_LINK_EXPIRES_IN_SECONDS ?? 60 * 15),
+        sendMagicLink: async ({ email, url }) => {
+          await sendMagicLinkEmail({ email, url });
+        },
       }),
     ],
 

@@ -9,6 +9,7 @@ import { AuthorsModule } from './authors/authors.module';
 import { CategoryModule } from './category/category.module';
 import { EventModule } from './event/event.module';
 import { FeedModule } from './feed/feed.module';
+import { MessagesModule } from './messages/messages.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfileModule } from './profile/profile.module';
 import { ReadingListModule } from './reading-list/reading-list.module';
@@ -29,6 +30,7 @@ import { TagModule } from './tag/tag.module';
     FeedModule,
     ReadingListModule,
     ProfileModule,
+    MessagesModule,
     AdminUsersModule,
   ],
   controllers: [AppController],

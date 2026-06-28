@@ -55,6 +55,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
             forgotPassword: true,
             rememberMe: true,
           }}
+          magicLink
+          social={{ providers: ["google"] }}
           toast={renderAuthToast}
           onSessionChange={() => {
             // Clear router cache so protected routes re-evaluate the session.

@@ -1,34 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { Pencil, Plus, X } from "lucide-react";
+import { BookmarkSimpleIcon, ChatCircleIcon } from "@phosphor-icons/react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { ConfirmDelete } from "@/components/admin/confirm-delete";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  WriterArticleCard,
+  WriterFeaturedCard,
+} from "@/components/dashboard/writer-article-card";
+import { Button } from "@/components/ui/button";
 import { useDeleteArticle, useMyArticles } from "@/hooks/use-articles";
-import { useReadingList, useRemoveFromReadingList } from "@/hooks/use-reading-list";
 import { useSession } from "@/lib/auth-client";
-import type { Article, ContentStatus } from "@/lib/api/types";
-import { formatDate } from "@/lib/format";
-
-const statusVariant: Record<ContentStatus, "default" | "secondary" | "outline"> = {
-  PUBLISHED: "default",
-  DRAFT: "secondary",
-  ARCHIVED: "outline",
-};
 
 export default function DashboardPage() {
   const { data: session, isPending } = useSession();
+  const isAuthed = Boolean(session?.user);
+  const { data: articles = [], isLoading } = useMyArticles(isAuthed);
+  const deleteArticle = useDeleteArticle();
+
+  async function remove(id: string) {
+    try {
+      await deleteArticle.mutateAsync(id);
+      toast.success("Article deleted");
+    } catch {
+      toast.error("Couldn't delete.");
+    }
+  }
 
   if (isPending) {
     return <div className="mx-auto max-w-5xl px-4 py-20" />;
@@ -45,195 +42,78 @@ export default function DashboardPage() {
     );
   }
 
+  // Hero = a featured article if any, otherwise the most-viewed published one.
+  const published = articles.filter((a) => a.status === "PUBLISHED");
+  const hero =
+    published.find((a) => a.featured) ??
+    [...published].sort((a, b) => b.viewCount - a.viewCount)[0] ??
+    articles[0];
+  const heroLabel = hero?.featured ? "Featured" : "Most viewed";
+  const rest = articles.filter((a) => a.id !== hero?.id);
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Hi, {session.user.name.split(" ")[0]}
-        </h1>
-        <p className="mt-2 text-muted-foreground">Your work and your reading list.</p>
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            Hi, {session.user.name.split(" ")[0]}
+          </h1>
+          <p className="mt-2 text-muted-foreground">Your work at a glance.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline" className="rounded-full">
+            <Link href="/dashboard/messages">
+              <ChatCircleIcon className="size-4" />
+              Messages
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="rounded-full">
+            <Link href="/dashboard/reading-list">
+              <BookmarkSimpleIcon className="size-4" />
+              Reading list
+            </Link>
+          </Button>
+          <Button asChild className="rounded-full">
+            <Link href="/write">
+              <Plus className="size-4" />
+              New article
+            </Link>
+          </Button>
+        </div>
       </header>
 
-      <Tabs defaultValue="articles">
-        <TabsList>
-          <TabsTrigger value="articles">My articles</TabsTrigger>
-          <TabsTrigger value="reading">Reading list</TabsTrigger>
-        </TabsList>
+      {isLoading ? (
+        <div className="space-y-8">
+          <div className="aspect-[2.6/1] w-full animate-pulse rounded-2xl bg-muted" />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-64 animate-pulse rounded-xl bg-muted" />
+            ))}
+          </div>
+        </div>
+      ) : articles.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border p-12 text-center">
+          <p className="text-muted-foreground">You haven&apos;t written anything yet.</p>
+          <Button asChild className="mt-4 rounded-full">
+            <Link href="/write">Write your first article</Link>
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-10">
+          {hero && <WriterFeaturedCard article={hero} label={heroLabel} />}
 
-        <TabsContent value="articles" className="mt-6">
-          <MyArticles />
-        </TabsContent>
-
-        <TabsContent value="reading" className="mt-6">
-          <ReadingList />
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
-}
-
-function MyArticles() {
-  const { data: articles = [], isLoading } = useMyArticles();
-  const deleteArticle = useDeleteArticle();
-
-  async function remove(id: string) {
-    try {
-      await deleteArticle.mutateAsync(id);
-      toast.success("Article deleted");
-    } catch {
-      toast.error("Couldn't delete.");
-    }
-  }
-
-  return (
-    <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold tracking-tight">My articles</h2>
-        <Button asChild size="sm" className="rounded-full">
-          <Link href="/write">
-            <Plus className="size-4" />
-            New article
-          </Link>
-        </Button>
-      </div>
-
-      <div className="rounded-xl border border-border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Views</TableHead>
-              <TableHead>Updated</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                  Loading…
-                </TableCell>
-              </TableRow>
-            ) : articles.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
-                  You haven&apos;t written anything yet.
-                </TableCell>
-              </TableRow>
-            ) : (
-              articles.map((article) => (
-                <TableRow key={article.id}>
-                  <TableCell>
-                    <Link href={`/articles/${article.slug}`} className="font-medium hover:underline">
-                      {article.title}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusVariant[article.status]}>
-                      {article.status.toLowerCase()}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{article.viewCount}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {formatDate(article.updatedAt)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-end gap-1">
-                      <Button asChild variant="ghost" size="icon" aria-label="Edit">
-                        <Link href={`/write?edit=${article.slug}`}>
-                          <Pencil className="size-4" />
-                        </Link>
-                      </Button>
-                      <ConfirmDelete
-                        description={`Delete “${article.title}”? This can't be undone.`}
-                        onConfirm={() => remove(article.id)}
-                      />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
-  );
-}
-
-function ReadingList() {
-  const { data: articles = [], isLoading } = useReadingList();
-  const remove = useRemoveFromReadingList();
-
-  async function unsave(article: Article) {
-    try {
-      await remove.mutateAsync(article.id);
-      toast.success("Removed from reading list");
-    } catch {
-      toast.error("Couldn't remove.");
-    }
-  }
-
-  return (
-    <div>
-      <h2 className="mb-4 text-lg font-semibold tracking-tight">Reading list</h2>
-
-      <div className="rounded-xl border border-border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Author</TableHead>
-              <TableHead>Saved</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">
-                  Loading…
-                </TableCell>
-              </TableRow>
-            ) : articles.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={4} className="py-10 text-center text-muted-foreground">
-                  Nothing saved yet. Tap “Save” on any article to add it here.
-                </TableCell>
-              </TableRow>
-            ) : (
-              articles.map((article) => (
-                <TableRow key={article.id}>
-                  <TableCell>
-                    <Link href={`/articles/${article.slug}`} className="font-medium hover:underline">
-                      {article.title}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {article.author.name}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {formatDate(article.publishedAt ?? article.createdAt)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Remove from reading list"
-                        className="text-muted-foreground hover:text-foreground"
-                        onClick={() => unsave(article)}
-                      >
-                        <X className="size-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+          {rest.length > 0 && (
+            <section>
+              <h2 className="mb-5 text-xl font-semibold tracking-tight">Your articles</h2>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {rest.map((article) => (
+                  <WriterArticleCard key={article.id} article={article} onDelete={remove} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
     </div>
   );
 }

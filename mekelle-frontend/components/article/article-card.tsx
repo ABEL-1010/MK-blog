@@ -2,26 +2,37 @@ import Link from "next/link";
 import type { Article } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 
+/**
+ * Public article card — same visual style as the dashboard's writer card
+ * (rounded, hover-lift, aspect-video cover with a zoom), showing the category,
+ * title, excerpt, author and date.
+ */
 export function ArticleCard({ article }: { article: Article }) {
   return (
     <Link
       href={`/articles/${article.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/30"
+      className="group flex flex-col overflow-hidden rounded-xl bg-card transition-all hover:-translate-y-0.5 hover:shadow-sm"
     >
-      {article.coverImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={article.coverImage} alt="" className="aspect-[16/9] w-full object-cover" />
-      ) : (
-        <div className="aspect-[16/9] w-full bg-gradient-to-br from-muted to-muted/40" />
-      )}
-
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className="relative aspect-video w-full overflow-hidden">
+        {article.coverImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={article.coverImage}
+            alt=""
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="h-full w-full bg-linear-to-br from-muted to-muted/40" />
+        )}
         {article.category && (
-          <span className="text-xs font-semibold uppercase tracking-wide text-primary">
+          <span className="absolute left-2 top-2 rounded-full bg-background/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-foreground backdrop-blur">
             {article.category.name}
           </span>
         )}
-        <h3 className="text-lg font-semibold leading-snug tracking-tight group-hover:underline">
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="line-clamp-2 font-semibold leading-snug group-hover:underline">
           {article.title}
         </h3>
         {article.excerpt && (

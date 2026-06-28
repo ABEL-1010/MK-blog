@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ContentStatus, Prisma } from '../generated/prisma/client';
+import { sendNewArticleEmail } from '../email/mailer';
 import { FeedService } from '../feed/feed.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateArticleDto } from './dto/create-article.dto';
@@ -39,6 +40,37 @@ export class ArticleService {
       author: { name: article.author.name, image: article.author.image },
       category: article.category ? { name: article.category.name } : null,
     });
+  }
+
+  // Email everyone (except the author) that a new article is live.
+  // Fire-and-forget: never block or fail publishing on email problems.
+  private async emailNewArticle(article: ArticleWithRelations): Promise<void> {
+    try {
+      const recipients = await this.prisma.user.findMany({
+        where: { id: { not: article.authorId } },
+        select: { email: true },
+      });
+      const emails = recipients.map((r) => r.email).filter(Boolean);
+      const frontend = (process.env.FRONTEND_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+
+      await sendNewArticleEmail({
+        recipients: emails,
+        article: {
+          title: article.title,
+          excerpt: article.excerpt,
+          url: `${frontend}/articles/${article.slug}`,
+          authorName: article.author.name,
+        },
+      });
+    } catch {
+      // Swallow — notifications must not affect the publish flow.
+    }
+  }
+
+  // Run both notifications (live feed + email) when an article goes live.
+  private onPublished(article: ArticleWithRelations): void {
+    this.notifyPublished(article);
+    void this.emailNewArticle(article);
   }
 
   findAll(): Promise<ArticleWithRelations[]> {
@@ -99,7 +131,7 @@ export class ArticleService {
         },
       });
       if (article.status === ContentStatus.PUBLISHED) {
-        this.notifyPublished(article);
+        this.onPublished(article);
       }
       return article;
     } catch (error) {
@@ -137,7 +169,7 @@ export class ArticleService {
       });
       // Notify only on the draft → published transition (not on every edit).
       if (!wasPublished && article.status === ContentStatus.PUBLISHED) {
-        this.notifyPublished(article);
+        this.onPublished(article);
       }
       return article;
     } catch (error) {

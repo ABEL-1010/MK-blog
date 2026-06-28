@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { ArticleStatusSelect } from "@/components/admin/article-status-select";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -19,12 +19,6 @@ import { useArticles, useDeleteArticle, useUpdateArticle } from "@/hooks/use-art
 import type { ContentStatus } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 
-const statusVariant: Record<ContentStatus, "default" | "secondary" | "outline"> = {
-  PUBLISHED: "default",
-  DRAFT: "secondary",
-  ARCHIVED: "outline",
-};
-
 export default function AdminEditorialPage() {
   const { data: allArticles = [], isLoading } = useArticles();
   const updateArticle = useUpdateArticle();
@@ -38,6 +32,15 @@ export default function AdminEditorialPage() {
       toast.success(value ? "Added to Editorial Weekly" : "Removed from Editorial Weekly");
     } catch {
       toast.error("Couldn't update.");
+    }
+  }
+
+  async function changeStatus(id: string, status: ContentStatus) {
+    try {
+      await updateArticle.mutateAsync({ id, input: { status } });
+      toast.success(status === "PUBLISHED" ? "Published" : `Moved to ${status.toLowerCase()}`);
+    } catch {
+      toast.error("Couldn't update status.");
     }
   }
 
@@ -106,9 +109,10 @@ export default function AdminEditorialPage() {
                     {article.author.name}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant[article.status]}>
-                      {article.status.toLowerCase()}
-                    </Badge>
+                    <ArticleStatusSelect
+                      value={article.status}
+                      onChange={(status) => changeStatus(article.id, status)}
+                    />
                   </TableCell>
                   <TableCell className="text-center">
                     <Switch

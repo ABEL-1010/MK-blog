@@ -77,6 +77,11 @@ model User {
   readingList ReadingListItem[]
   events      Event[]           @relation("EventCreator")
 
+  // Writer ↔ admin messaging: `messages` = the thread owned by this user
+  // (a writer); `sentMessages` = messages this user actually wrote.
+  messages     Message[] @relation("ThreadOwner")
+  sentMessages Message[] @relation("MessageSender")
+
   @@index([role])
   @@map("user")
 }
@@ -260,4 +265,26 @@ model Event {
   @@index([status, startsAt]) // upcoming events ordered by date
   @@index([createdById])
   @@map("event")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Messaging — writers message admins; admins reply.
+// A "thread" is all messages sharing the same userId (the writer).
+// ─────────────────────────────────────────────────────────────
+
+model Message {
+  id        String    @id @default(cuid())
+  // The writer whose thread this message belongs to.
+  userId    String
+  user      User      @relation("ThreadOwner", fields: [userId], references: [id], onDelete: Cascade)
+  // Who actually wrote this message (writer or an admin).
+  senderId  String
+  sender    User      @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  fromAdmin Boolean   @default(false)
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@map("message")
 }

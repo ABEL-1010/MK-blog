@@ -4,9 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { ArticleStatusSelect } from "@/components/admin/article-status-select";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Paginator } from "@/components/common/paginator";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -20,12 +20,6 @@ import {
 import { useArticles, useDeleteArticle, useUpdateArticle } from "@/hooks/use-articles";
 import type { ContentStatus } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
-
-const statusVariant: Record<ContentStatus, "default" | "secondary" | "outline"> = {
-  PUBLISHED: "default",
-  DRAFT: "secondary",
-  ARCHIVED: "outline",
-};
 
 export default function AdminArticlesPage() {
   const { data: articles = [], isLoading } = useArticles();
@@ -43,6 +37,15 @@ export default function AdminArticlesPage() {
       toast.success(featured ? "Marked as featured" : "Unfeatured");
     } catch {
       toast.error("Couldn't update.");
+    }
+  }
+
+  async function changeStatus(id: string, status: ContentStatus) {
+    try {
+      await updateArticle.mutateAsync({ id, input: { status } });
+      toast.success(status === "PUBLISHED" ? "Published" : `Moved to ${status.toLowerCase()}`);
+    } catch {
+      toast.error("Couldn't update status.");
     }
   }
 
@@ -103,9 +106,10 @@ export default function AdminArticlesPage() {
                     {article.author.name}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant[article.status]}>
-                      {article.status.toLowerCase()}
-                    </Badge>
+                    <ArticleStatusSelect
+                      value={article.status}
+                      onChange={(status) => changeStatus(article.id, status)}
+                    />
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{article.viewCount}</TableCell>
                   <TableCell className="text-center">
