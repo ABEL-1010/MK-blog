@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ContentStatus, Prisma } from '../generated/prisma/client';
+import { AuditAction, ContentStatus, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 
@@ -104,13 +104,35 @@ export class AdminUsersService {
     };
   }
 
-  async update(id: string, dto: UpdateUserDto) {
-    await this.ensureExists(id);
+  async update(id: string, dto: UpdateUserDto, actor: { id: string; name?: string }) {
+    const current = await this.prisma.user.findUnique({
+      where: { id },
+      select: { role: true, name: true },
+    });
+    if (!current) {
+      throw new NotFoundException(`User ${id} not found`);
+    }
+
     const user = await this.prisma.user.update({
       where: { id },
       data: dto,
       select: { ...USER_SELECT, _count: { select: { articles: true } } },
     });
+
+    // Audit a role change (admin action).
+    if (dto.role && dto.role !== current.role) {
+      void this.prisma.auditLog
+        .create({
+          data: {
+            action: AuditAction.ROLE_CHANGED,
+            actorId: actor.id,
+            actorName: actor.name ?? null,
+            detail: `${current.name}: ${current.role} → ${dto.role}`,
+          },
+        })
+        .catch(() => undefined);
+    }
+
     const { _count, ...rest } = user;
     return { ...rest, articleCount: _count.articles };
   }
