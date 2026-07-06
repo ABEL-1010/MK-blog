@@ -25,9 +25,28 @@ async function bootstrap() {
 
   // Route everything under /api/auth/* to Better Auth, untouched by Nest.
   const auth = app.get<Auth>(BETTER_AUTH);
+  const prisma = app.get(PrismaService);
   const authHandler = toNodeHandler(auth);
   app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (req.originalUrl.startsWith('/api/auth')) {
+      // Record SIGN_OUT before the session is destroyed (the cookie is still
+      // valid at this point). Fire-and-forget so it never blocks the response.
+      if (req.originalUrl.includes('/sign-out')) {
+        void auth.api
+          .getSession({ headers: fromNodeHeaders(req.headers) })
+          .then((session) => {
+            if (!session?.user) return;
+            return prisma.auditLog.create({
+              data: {
+                action: AuditAction.SIGN_OUT,
+                actorId: session.user.id,
+                actorName: session.user.name ?? null,
+                ip: req.ip ?? null,
+              },
+            });
+          })
+          .catch(() => undefined);
+      }
       return authHandler(req, res);
     }
     next();
