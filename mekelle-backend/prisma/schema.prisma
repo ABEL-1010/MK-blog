@@ -42,6 +42,13 @@ enum EventStatus {
   CANCELLED
 }
 
+enum AuditAction {
+  SIGN_IN
+  SIGN_OUT
+  ROLE_CHANGED
+  ARTICLE_PUBLISHED
+}
+
 // ─────────────────────────────────────────────────────────────
 // Better Auth — required models (managed by the auth server)
 // ─────────────────────────────────────────────────────────────
@@ -316,4 +323,24 @@ model Comment {
   @@index([articleId, createdAt])
   @@index([parentId])
   @@map("comment")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Audit log — append-only record of key events (sign-in/out,
+// role changes, article publishes). Denormalized so entries
+// survive even if the actor or target is later deleted.
+// ─────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  action    AuditAction
+  actorId   String?
+  actorName String? // denormalized display name at the time
+  detail    String? // e.g. "PUBLIC → ADMIN" or an article title
+  ip        String?
+  createdAt DateTime    @default(now())
+
+  @@index([action, createdAt])
+  @@index([createdAt])
+  @@map("audit_log")
 }
