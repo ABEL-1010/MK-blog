@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin as adminPlugin, magicLink } from 'better-auth/plugins';
-import type { PrismaClient } from '../generated/prisma/client';
+import { AuditAction, type PrismaClient } from '../generated/prisma/client';
 import {
   sendMagicLinkEmail,
   sendPasswordResetEmail,
@@ -72,6 +72,33 @@ export function createAuth(prisma: PrismaClient) {
         },
       }),
     ],
+
+    // Record a SIGN_IN in the audit log whenever a session is created.
+    databaseHooks: {
+      session: {
+        create: {
+          after: async (session) => {
+            const s = session as { userId: string; ipAddress?: string | null };
+            try {
+              const user = await prisma.user.findUnique({
+                where: { id: s.userId },
+                select: { name: true },
+              });
+              await prisma.auditLog.create({
+                data: {
+                  action: AuditAction.SIGN_IN,
+                  actorId: s.userId,
+                  actorName: user?.name ?? null,
+                  ip: s.ipAddress ?? null,
+                },
+              });
+            } catch {
+              // Auditing must never block authentication.
+            }
+          },
+        },
+      },
+    },
 
     trustedOrigins: [
       process.env.FRONTEND_URL ?? 'http://localhost:3000',
