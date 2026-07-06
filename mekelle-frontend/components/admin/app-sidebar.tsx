@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   MessageCircle,
   MessagesSquare,
+  MonitorSmartphone,
   Pencil,
   Shield,
   Tag,
