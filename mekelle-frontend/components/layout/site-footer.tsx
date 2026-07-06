@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import { Logo } from "./logo";
+
+const CONTACT_PHONE = "+251928820425";
 
 const LINKS = [
   {
