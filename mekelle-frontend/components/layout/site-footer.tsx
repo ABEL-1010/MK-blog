@@ -62,6 +62,23 @@ export function SiteFooter() {
               </ul>
             </nav>
           ))}
+
+          <div aria-label="Contacts">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-foreground">
+              Contacts
+            </h3>
+            <ul className="mt-5 space-y-3">
+              <li>
+                <a
+                  href={`tel:${CONTACT_PHONE}`}
+                  className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <Phone className="size-4 shrink-0" />
+                  {CONTACT_PHONE}
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
