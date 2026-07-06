@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ContentStatus, Prisma } from '../generated/prisma/client';
+import { AuditAction, ContentStatus, Prisma } from '../generated/prisma/client';
 import { sendNewArticleEmail } from '../email/mailer';
 import { FeedService } from '../feed/feed.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -67,10 +67,21 @@ export class ArticleService {
     }
   }
 
-  // Run both notifications (live feed + email) when an article goes live.
+  // Run notifications (live feed + email) and record the audit entry when an
+  // article goes live.
   private onPublished(article: ArticleWithRelations): void {
     this.notifyPublished(article);
     void this.emailNewArticle(article);
+    void this.prisma.auditLog
+      .create({
+        data: {
+          action: AuditAction.ARTICLE_PUBLISHED,
+          actorId: article.authorId,
+          actorName: article.author.name,
+          detail: article.title,
+        },
+      })
+      .catch(() => undefined);
   }
 
   findAll(): Promise<ArticleWithRelations[]> {
