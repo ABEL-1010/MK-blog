@@ -7,6 +7,7 @@ import { ArticleModule } from './article/article.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthorsModule } from './authors/authors.module';
 import { CategoryModule } from './category/category.module';
+import { CommentsModule } from './comments/comments.module';
 import { EventModule } from './event/event.module';
 import { FeedModule } from './feed/feed.module';
 import { MessagesModule } from './messages/messages.module';
@@ -25,6 +26,7 @@ import { TagModule } from './tag/tag.module';
     CategoryModule,
     TagModule,
     ArticleModule,
+    CommentsModule,
     ReviewModule,
     EventModule,
     FeedModule,

@@ -7,6 +7,7 @@ import {
   Folder,
   LayoutDashboard,
   MessageCircle,
+  MessagesSquare,
   Pencil,
   Shield,
   Tag,
@@ -34,6 +35,7 @@ const NAV = [
   { href: "/admin/tags", label: "Tags", icon: Tag },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/roles", label: "Roles", icon: Shield },
+  { href: "/admin/comments", label: "Comments", icon: MessagesSquare },
   { href: "/admin/messages", label: "Messages", icon: MessageCircle },
 ];
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
+import { CommentSection } from "@/components/article/comment-section";
 import { useArticle } from "@/hooks/use-articles";
 import { useSaveToReadingList } from "@/hooks/use-reading-list";
 import { recordArticleView } from "@/lib/api/articles";
@@ -119,6 +120,8 @@ export default function ArticleDetailPage() {
           ))}
         </div>
       )}
+
+      <CommentSection articleId={article.id} articleAuthorId={article.author.id} />
     </article>
   );
 }
