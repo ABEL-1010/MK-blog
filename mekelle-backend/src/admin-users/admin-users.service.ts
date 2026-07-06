@@ -121,6 +121,27 @@ export class AdminUsersService {
     await this.prisma.user.delete({ where: { id } });
   }
 
+  /** All active login sessions (newest first) — user, IP, device, expiry. */
+  listSessions() {
+    return this.prisma.session.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        ipAddress: true,
+        userAgent: true,
+        impersonatedBy: true,
+        createdAt: true,
+        expiresAt: true,
+        user: { select: { id: true, name: true, email: true, role: true, image: true } },
+      },
+    });
+  }
+
+  /** Revoke (sign out) a single session. Idempotent. */
+  async revokeSession(id: string) {
+    await this.prisma.session.deleteMany({ where: { id } });
+  }
+
   private async ensureExists(id: string) {
     const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
     if (!user) {
