@@ -164,6 +164,15 @@ export class AdminUsersService {
     await this.prisma.session.deleteMany({ where: { id } });
   }
 
+  /** Recent audit-log entries (newest first), optionally filtered by action. */
+  listAuditLogs(action?: AuditAction) {
+    return this.prisma.auditLog.findMany({
+      where: action ? { action } : undefined,
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+    });
+  }
+
   private async ensureExists(id: string) {
     const user = await this.prisma.user.findUnique({ where: { id }, select: { id: true } });
     if (!user) {

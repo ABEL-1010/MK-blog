@@ -8,7 +8,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { Roles } from '../auth/auth.decorators';
+import { CurrentUser, Roles } from '../auth/auth.decorators';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
 import { AdminUsersService } from './admin-users.service';
 import { AdminUserDetailDto } from './dto/admin-user-detail.dto';
@@ -48,8 +48,12 @@ export class AdminUsersController {
   @ApiParam({ name: 'id', type: String, example: 'cm9user000u8s8p2h9a1bc' })
   @ApiOkResponse({ type: AdminUserResponseDto, description: 'User updated' })
   @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Invalid role' })
-  update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.users.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @CurrentUser() actor: { id: string; name?: string },
+    @Body() dto: UpdateUserDto,
+  ) {
+    return this.users.update(id, dto, { id: actor.id, name: actor.name });
   }
 
   @Delete(':id')
