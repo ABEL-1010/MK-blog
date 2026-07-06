@@ -27,7 +27,7 @@ export function SiteFooter() {
   return (
     <footer id="footer" className="border-t border-border/70">
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr] lg:gap-16">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr_1fr] lg:gap-16">
           <div className="max-w-md">
             <Logo />
             <p className="mt-5 text-base leading-7 text-muted-foreground">
