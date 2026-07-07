@@ -57,7 +57,7 @@ export function SiteHeader() {
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-8 md:flex">
-          {navItems.map((item) => (
+          {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -74,6 +74,24 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Dashboard lives here in the right corner (desktop), alongside the
+              theme toggle — not in the main nav. */}
+          {signedIn && (
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className={cn(
+                "hidden rounded-full px-4 text-sm font-semibold md:inline-flex",
+                isActive(pathname, dashboardItem.href)
+                  ? "text-primary"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Link href={dashboardItem.href}>{dashboardItem.label}</Link>
+            </Button>
+          )}
+
           <ThemeToggle />
 
           {/* Auth area — render a stable placeholder until mounted to avoid
