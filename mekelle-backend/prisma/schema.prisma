@@ -55,7 +55,9 @@ enum AuditAction {
 
 model User {
   id            String    @id
-  name          String
+  // Reddit-style assigned display name — unique across all users. Set by the
+  // user.create.before hook on sign-up and editable from the profile page.
+  name          String    @unique
   email         String    @unique
   emailVerified Boolean   @default(false)
   image         String?
