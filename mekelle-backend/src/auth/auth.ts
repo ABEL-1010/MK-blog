@@ -74,8 +74,28 @@ export function createAuth(prisma: PrismaClient) {
       }),
     ],
 
-    // Record a SIGN_IN in the audit log whenever a session is created.
     databaseHooks: {
+      // Assign a Reddit-style display name on sign-up, overriding whatever the
+      // client sent (or the name a social provider supplied). Runs for every
+      // provider — email/password, Google, magic link — so all users get an
+      // anonymous, server-controlled handle. `name` is not yet DB-unique
+      // (Phase 4 adds the constraint), so we probe with findFirst.
+      user: {
+        create: {
+          before: async (user) => {
+            const name = await assignUniqueName(async (candidate) => {
+              const existing = await prisma.user.findFirst({
+                where: { name: candidate },
+                select: { id: true },
+              });
+              return existing !== null;
+            });
+            return { data: { ...user, name } };
+          },
+        },
+      },
+
+      // Record a SIGN_IN in the audit log whenever a session is created.
       session: {
         create: {
           after: async (session) => {
