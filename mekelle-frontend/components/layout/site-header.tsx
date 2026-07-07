@@ -74,6 +74,18 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Donate call-to-action — visible to everyone. */}
+          <Button
+            asChild
+            size="sm"
+            className="rounded-full px-4 text-sm font-semibold"
+          >
+            <Link href="/donate">
+              <HeartIcon weight="fill" className="size-4" />
+              <span className="hidden sm:inline">Donate</span>
+            </Link>
+          </Button>
+
           {/* Dashboard lives here in the right corner (desktop), alongside the
               theme toggle — not in the main nav. */}
           {signedIn && (
