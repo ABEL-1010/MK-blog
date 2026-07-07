@@ -7,6 +7,7 @@ import {
   sendPasswordResetEmail,
   sendVerificationEmail,
 } from '../email/mailer';
+import { assignUniqueName } from '../common/username/generate-name';
 
 // Google sign-in is enabled only when credentials are present, so the app still
 // boots cleanly in dev without them.
