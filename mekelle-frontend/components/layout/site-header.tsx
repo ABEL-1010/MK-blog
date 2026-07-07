@@ -205,20 +205,30 @@ function MobileNav({
           ))}
         </nav>
 
-        {mounted && !signedIn && (
-          <SheetFooter className="border-t border-border/70 px-5 py-5">
-            <SheetClose asChild>
-              <Button asChild variant="outline" className="w-full rounded-full">
-                <Link href="/auth/sign-in">Sign in</Link>
-              </Button>
-            </SheetClose>
-            <SheetClose asChild>
-              <Button asChild className="w-full rounded-full">
-                <Link href="/auth/sign-up">Sign up</Link>
-              </Button>
-            </SheetClose>
-          </SheetFooter>
-        )}
+        <SheetFooter className="border-t border-border/70 px-5 py-5">
+          <SheetClose asChild>
+            <Button asChild className="w-full rounded-full">
+              <Link href="/donate">
+                <HeartIcon weight="fill" className="size-4" />
+                Donate
+              </Link>
+            </Button>
+          </SheetClose>
+          {mounted && !signedIn && (
+            <>
+              <SheetClose asChild>
+                <Button asChild variant="outline" className="w-full rounded-full">
+                  <Link href="/auth/sign-in">Sign in</Link>
+                </Button>
+              </SheetClose>
+              <SheetClose asChild>
+                <Button asChild variant="secondary" className="w-full rounded-full">
+                  <Link href="/auth/sign-up">Sign up</Link>
+                </Button>
+              </SheetClose>
+            </>
+          )}
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
