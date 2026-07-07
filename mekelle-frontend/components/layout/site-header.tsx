@@ -136,7 +136,7 @@ export function SiteHeader() {
             </>
           )}
 
-          <MobileNav items={navItems} pathname={pathname} mounted={mounted} signedIn={Boolean(user)} />
+          <MobileNav items={mobileNavItems} pathname={pathname} mounted={mounted} signedIn={Boolean(user)} />
         </div>
       </div>
     </header>
