@@ -40,12 +40,15 @@ export function SiteHeader() {
   const isAdmin = (user as { role?: string } | undefined)?.role?.includes("ADMIN") ?? false;
   const mounted = useMounted();
 
-  // Any signed-in user gets a "Dashboard" link in the nav, next to
-  // Home / Articles / Write. Admins land in the admin console, everyone else in
-  // their personal dashboard. Gate on `mounted` so the server and first client
-  // render match (the session is unknown during SSR).
+  // Any signed-in user gets a "Dashboard" link. Admins land in the admin
+  // console, everyone else in their personal dashboard. On desktop it lives in
+  // the right-corner action cluster (next to the theme toggle); the main nav
+  // stays Home / Articles / Write. The mobile sheet still lists it inline.
+  // Gate on `mounted` so the server and first client render match (the session
+  // is unknown during SSR).
   const dashboardItem: NavItem = { href: isAdmin ? "/admin" : "/dashboard", label: "Dashboard" };
-  const navItems = mounted && user ? [...NAV, dashboardItem] : NAV;
+  const signedIn = mounted && Boolean(user);
+  const mobileNavItems = signedIn ? [...NAV, dashboardItem] : NAV;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/90 backdrop-blur-xl">
