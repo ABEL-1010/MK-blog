@@ -55,6 +55,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
             forgotPassword: true,
             rememberMe: true,
           }}
+          // Sign-up collects only email + password. The display name is
+          // assigned server-side (Reddit-style, see the user.create.before hook
+          // in the backend's auth.ts), so we drop the name field entirely. The
+          // UI still submits an empty `name`, which the server's `z.string()`
+          // schema accepts and our hook overwrites.
+          signUp={{ fields: [] }}
+          nameRequired={false}
           magicLink
           social={{ providers: ["google"] }}
           toast={renderAuthToast}
