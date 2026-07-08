@@ -31,6 +31,6 @@ export const NOUNS = [
   'Letsh', 'Lotus', 'Lynx', 'Maple', 'Marble', 'Meadow', 'Meteor', 'Nectar',
   'Nova', 'Oak', 'Ocelot', 'Onyx', 'Orchid', 'Osprey', 'Otter', 'Panda',
   'Panther', 'Pebble', 'Pine', 'Quartz', 'Quill', 'Raven', 'Ridge', 'River',
-  'Robin', 'Sable', 'Sparrow', 'Spruce', 'Summit', 'Thistle', 'Tiger',
-  'Topaz', 'Vale', 'Willow', 'Wolf',
+  'Robel', 'Sable', 'Sparrow', 'Spruce', 'Summit', 'Thistle', 'Tiger',
+  'Tomas', 'Seyoum', 'Willow', 'Wolf',
 ] as const;

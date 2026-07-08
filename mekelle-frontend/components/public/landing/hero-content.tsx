@@ -1,36 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-// One parent orchestrates the whole entrance so the meta, headline lines,
-// deck and CTAs cascade in sequence.
+// A slow, confident cascade — eyebrow, headline, deck, actions.
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.14, delayChildren: 0.1 } },
 };
 
-// Headline lines rise up from behind a clip mask (the signature kinetic move).
-const lineUp: Variants = {
-  hidden: { y: "115%" },
-  show: { y: 0, transition: { duration: 0.95, ease: EASE } },
+const rise: Variants = {
+  hidden: { opacity: 0, y: 26 },
+  show: { opacity: 1, y: 0, transition: { duration: 1.0, ease: EASE } },
 };
-
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
-};
-
-// The statement, broken into lines. The last word is set in serif italic and
-// the brand amber — the editorial accent against the tight grotesk above it.
-const LINES: { text: string; serif?: boolean }[] = [
-  { text: "Share ideas," },
-  { text: "elevate the" },
-  { text: "discourse.", serif: true },
-];
 
 export function HeroContent() {
   return (
@@ -38,61 +22,75 @@ export function HeroContent() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="flex flex-1 flex-col justify-center py-10"
+      className="flex w-full max-w-4xl flex-col items-center text-center"
     >
-      {/* Masthead meta */}
-      <motion.div
-        variants={fadeUp}
-        className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] text-muted-foreground"
+      {/* Framed small-caps eyebrow — the cinematic "chapter marker" */}
+      <motion.span
+        variants={rise}
+        className="inline-flex items-center gap-3 border border-border/80 bg-background/70 px-5 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-foreground/70 backdrop-blur"
       >
-        <span className="inline-flex items-center gap-2 text-foreground/80">
-          <span className="size-1.5 animate-pulse rounded-full bg-primary" />
-          A writers&apos; sanctuary
-        </span>
-        <span aria-hidden className="h-px w-8 bg-border" />
-        <span className="hidden sm:inline">Mekelle · Est. 2026</span>
-      </motion.div>
+        MK-Blog · Mekelle · Est. 2026
+      </motion.span>
 
-      {/* Kinetic statement */}
-      <h1 className="mt-8 font-sans text-[clamp(2.75rem,11.5vw,10rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
-        {LINES.map((line) => (
-          <span key={line.text} className="block overflow-hidden py-[0.06em]">
-            <motion.span
-              variants={lineUp}
-              className={
-                line.serif
-                  ? "block font-serif font-normal italic text-primary"
-                  : "block"
-              }
-            >
-              {line.text}
-            </motion.span>
-          </span>
-        ))}
-      </h1>
+      {/* Display serif statement */}
+      <motion.h1
+        variants={rise}
+        className="mt-10 text-balance font-serif text-[clamp(3rem,8.5vw,6.75rem)] font-medium leading-[1.04] tracking-[-0.015em] text-foreground"
+      >
+        Share ideas, elevate the{" "}
+        <em className="italic text-primary">discourse</em>.
+      </motion.h1>
 
-      {/* Deck + actions */}
-      <motion.div variants={fadeUp} className="mt-10 max-w-xl">
-        <p className="text-pretty text-lg leading-8 text-muted-foreground">
-          A minimalist home for writers in mental exile — where ideas breathe,
-          thoughts find refuge, and deep thinking is protected.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <Link
-            href="/articles"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground pl-6 pr-5 text-base font-medium text-background transition-colors hover:bg-foreground/90"
-          >
-            Start reading
-            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
-          </Link>
-          <Link
-            href="/write"
-            className="text-base font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline"
-          >
-            or start writing
-          </Link>
-        </div>
+      {/* Deck */}
+      <motion.p
+        variants={rise}
+        className="mt-8 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground"
+      >
+        A minimalist home for serious writing — where ideas breathe, thoughts
+        find refuge, and deep thinking is protected.
+      </motion.p>
+
+      {/* Squared, letter-spaced CTAs */}
+      <motion.div
+        variants={rise}
+        className="mt-12 flex flex-col items-center gap-4 sm:flex-row"
+      >
+        <Link
+          href="/articles"
+          className="inline-flex h-14 items-center justify-center bg-foreground px-10 text-[0.8rem] font-semibold uppercase tracking-[0.22em] text-background transition-colors hover:bg-foreground/85"
+        >
+          Start reading
+        </Link>
+        <Link
+          href="/write"
+          className="inline-flex h-14 items-center justify-center border border-foreground/25 bg-background/50 px-10 text-[0.8rem] font-semibold uppercase tracking-[0.22em] text-foreground backdrop-blur transition-colors hover:border-foreground/60"
+        >
+          Write
+        </Link>
       </motion.div>
+    </motion.div>
+  );
+}
+
+/** "Scroll to explore" cue pinned at the hero's foot, Thorgal-style. */
+export function ScrollCue() {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: 1.4, duration: 1 }}
+      className="pointer-events-none flex flex-col items-center gap-3"
+    >
+      <span className="text-[0.65rem] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
+        Scroll to explore
+      </span>
+      <span className="relative h-10 w-px overflow-hidden bg-border">
+        <motion.span
+          className="absolute left-0 top-0 h-4 w-px bg-foreground/70"
+          animate={{ y: [-16, 40] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </span>
     </motion.div>
   );
 }
