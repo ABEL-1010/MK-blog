@@ -26,8 +26,8 @@ export const ADJECTIVES = [
 export const NOUNS = [
   'Abel', 'Abreham', 'Abubeker', 'Angesom', 'Bruk', 'Birhanu', 'Berhe', 'Brook',
   'Gere', 'Cheetah', 'Comet', 'Coral', 'Cypress', 'Daniel', 'Damora', 'Ember',
-  'Frezgi', 'Fetehaneges', 'Filmon', 'Fox', 'Garnet', 'Glacier', 'Harbor', 'Hawk',
-  'Heron', 'Ibis', 'Jasper', 'Juniper', 'Kestrel', 'Lantern', 'Leopard',
+  'Frezgi', 'Fetehaneges', 'Filmon', 'Fox', 'Girmay', 'Guesh', 'Haben', 'Haileab',
+  'Hermon', 'Hruy', 'Hailay', 'Haile', 'Kibromel', 'Kin', 'Leopard',
   'Lion', 'Lotus', 'Lynx', 'Maple', 'Marble', 'Meadow', 'Meteor', 'Nectar',
   'Nova', 'Oak', 'Ocelot', 'Onyx', 'Orchid', 'Osprey', 'Otter', 'Panda',
   'Panther', 'Pebble', 'Pine', 'Quartz', 'Quill', 'Raven', 'Ridge', 'River',

@@ -45,7 +45,13 @@ export class ProfileService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new ConflictException('That username is already taken');
+        // Report which unique field collided. `name` and `username` are both
+        // unique, so a generic message would be misleading. Check username
+        // first, since "username" contains the substring "name".
+        const target = error.meta?.target;
+        const hit = (Array.isArray(target) ? target.map(String) : [String(target ?? '')]).join(',');
+        const field = hit.includes('username') ? 'username' : 'name';
+        throw new ConflictException(`That ${field} is already taken`);
       }
       throw error;
     }
