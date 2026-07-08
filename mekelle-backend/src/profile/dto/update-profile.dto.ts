@@ -3,11 +3,20 @@ import { IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-valid
 
 /** Fields a user can edit on their own profile. All optional (partial update). */
 export class UpdateProfileDto {
-  @ApiPropertyOptional({ example: 'Mekelle Writer', minLength: 1, maxLength: 100 })
+  @ApiPropertyOptional({
+    example: 'Brave_Cedar_4821',
+    minLength: 3,
+    maxLength: 30,
+    description:
+      'Your unique display name (Reddit-style). Letters, numbers, underscores and hyphens only.',
+  })
   @IsOptional()
   @IsString()
-  @MinLength(1)
-  @MaxLength(100)
+  @MinLength(3)
+  @MaxLength(30)
+  @Matches(/^[A-Za-z0-9_-]+$/, {
+    message: 'name must use only letters, numbers, underscores and hyphens',
+  })
   name?: string;
 
   @ApiPropertyOptional({
