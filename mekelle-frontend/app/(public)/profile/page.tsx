@@ -93,8 +93,16 @@ export default function ProfilePage() {
       </div>
 
       <div className="mt-8 flex flex-col gap-5">
-        <Field label="Display name">
-          <Input value={form.name ?? ""} onChange={(e) => set("name", e.target.value)} placeholder="Mekelle Writer" />
+        <Field
+          label="Display name"
+          hint="Your unique handle across MK-blog — letters, numbers, _ and - only (3–30 characters)."
+        >
+          <Input
+            value={form.name ?? ""}
+            onChange={(e) => set("name", e.target.value.replace(/[^A-Za-z0-9_-]/g, ""))}
+            placeholder="Brave_Cedar_4821"
+            maxLength={30}
+          />
         </Field>
 
         <Field label="Username" hint="Your public handle (lowercase, letters/numbers/underscores).">
