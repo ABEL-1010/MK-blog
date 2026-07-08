@@ -1,20 +1,45 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-// A slow, confident cascade — eyebrow, headline, deck, actions.
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.14, delayChildren: 0.1 } },
+  show: { transition: { staggerChildren: 0.18, delayChildren: 0.15 } },
 };
 
-const rise: Variants = {
-  hidden: { opacity: 0, y: 26 },
-  show: { opacity: 1, y: 0, transition: { duration: 1.0, ease: EASE } },
+const fade: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 1.1, ease: EASE } },
 };
+
+/** Two thin offset decagons — the layered geometric frame around the title. */
+function PolygonFrame() {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full text-foreground/50"
+    >
+      <polygon
+        points="50,2 78.2,11.2 95.7,35.2 95.7,64.8 78.2,88.8 50,98 21.8,88.8 4.3,64.8 4.3,35.2 21.8,11.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.35"
+      />
+      <polygon
+        points="64.8,4.3 88.8,21.8 98,50 88.8,78.2 64.8,95.7 35.2,95.7 11.2,78.2 2,50 11.2,21.8 35.2,4.3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.35"
+        opacity="0.55"
+      />
+    </svg>
+  );
+}
 
 export function HeroContent() {
   return (
@@ -22,75 +47,70 @@ export function HeroContent() {
       variants={container}
       initial="hidden"
       animate="show"
-      className="flex w-full max-w-4xl flex-col items-center text-center"
+      className="flex w-full max-w-md flex-col items-center"
     >
-      {/* Framed small-caps eyebrow — the cinematic "chapter marker" */}
-      <motion.span
-        variants={rise}
-        className="inline-flex items-center gap-3 border border-border/80 bg-background/70 px-5 py-2.5 text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-foreground/70 backdrop-blur"
+      {/* Framed title */}
+      <motion.div
+        variants={fade}
+        className="relative flex aspect-square w-full max-w-[24rem] items-center justify-center"
       >
-        MK-Blog · Mekelle · Est. 2026
-      </motion.span>
+        <PolygonFrame />
+        <h1 className="flex flex-col items-center gap-3 text-center font-serif text-[1.35rem] font-normal uppercase leading-none tracking-[0.42em] text-foreground sm:text-2xl">
+          <span>Share</span>
+          <span>Ideas</span>
+          <span>
+            Elevate<span className="text-primary">.</span>
+          </span>
+        </h1>
+      </motion.div>
 
-      {/* Display serif statement */}
-      <motion.h1
-        variants={rise}
-        className="mt-10 text-balance font-serif text-[clamp(3rem,8.5vw,6.75rem)] font-medium leading-[1.04] tracking-[-0.015em] text-foreground"
-      >
-        Share ideas, elevate the{" "}
-        <em className="italic text-primary">discourse</em>.
-      </motion.h1>
-
-      {/* Deck */}
+      {/* Justified deck, editorial-print style */}
       <motion.p
-        variants={rise}
-        className="mt-8 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground"
+        variants={fade}
+        className="mt-2 max-w-sm text-justify font-serif text-[0.95rem] leading-7 text-muted-foreground"
       >
-        A minimalist home for serious writing — where ideas breathe, thoughts
-        find refuge, and deep thinking is protected.
+        MK-Blog is a minimalist home for serious writing from Mekelle. Ideas
+        breathe here, thoughts find refuge, and deep thinking is protected.
+        Essays, film, culture and the weight of quiet ideas — written with
+        absolute focus, read without distraction. This is that story.
       </motion.p>
 
-      {/* Squared, letter-spaced CTAs */}
+      {/* Quiet letterspaced actions */}
       <motion.div
-        variants={rise}
-        className="mt-12 flex flex-col items-center gap-4 sm:flex-row"
+        variants={fade}
+        className="mt-10 flex items-center gap-10 text-[0.72rem] font-semibold uppercase tracking-[0.3em]"
       >
         <Link
           href="/articles"
-          className="inline-flex h-14 items-center justify-center bg-foreground px-10 text-[0.8rem] font-semibold uppercase tracking-[0.22em] text-background transition-colors hover:bg-foreground/85"
+          className="border-b border-foreground/60 pb-1.5 text-foreground transition-colors hover:border-primary hover:text-primary"
         >
           Start reading
         </Link>
         <Link
           href="/write"
-          className="inline-flex h-14 items-center justify-center border border-foreground/25 bg-background/50 px-10 text-[0.8rem] font-semibold uppercase tracking-[0.22em] text-foreground backdrop-blur transition-colors hover:border-foreground/60"
+          className="border-b border-transparent pb-1.5 text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
         >
           Write
         </Link>
       </motion.div>
-    </motion.div>
-  );
-}
 
-/** "Scroll to explore" cue pinned at the hero's foot, Thorgal-style. */
-export function ScrollCue() {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 1.4, duration: 1 }}
-      className="pointer-events-none flex flex-col items-center gap-3"
-    >
-      <span className="text-[0.65rem] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
-        Scroll to explore
-      </span>
-      <span className="relative h-10 w-px overflow-hidden bg-border">
+      {/* Scroll cue pinned to the panel's foot */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6, duration: 1 }}
+        className="absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-muted-foreground"
+      >
+        <span className="text-[0.62rem] font-semibold uppercase tracking-[0.34em]">
+          Scroll down
+        </span>
         <motion.span
-          className="absolute left-0 top-0 h-4 w-px bg-foreground/70"
-          animate={{ y: [-16, 40] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </span>
+          animate={{ y: [0, 5, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <ChevronDown className="size-4" strokeWidth={1.5} />
+        </motion.span>
+      </motion.div>
     </motion.div>
   );
 }
