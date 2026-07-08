@@ -64,8 +64,12 @@ export default function ProfilePage() {
     try {
       await updateProfile.mutateAsync(payload);
       toast.success("Profile updated");
-    } catch {
-      toast.error("Couldn't save. The username may already be taken.");
+    } catch (err) {
+      // Surface the server's reason (e.g. "That name is already taken").
+      const data = (err as { response?: { data?: { message?: string | string[] } } })
+        ?.response?.data;
+      const msg = Array.isArray(data?.message) ? data?.message[0] : data?.message;
+      toast.error(msg || "Couldn't save your changes.");
     }
   }
 
