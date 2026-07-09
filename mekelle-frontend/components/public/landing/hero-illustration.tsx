@@ -4,169 +4,98 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 
 /**
- * Theme-aware pencil illustration for the hero's image half: three vignettes
- * (a writer at a desk, two people in conversation, a reader with a paper).
- * Both PNGs have transparent backgrounds, so they sit directly on the page
- * background; class-based dark mode picks the matching line color.
+ * Theme-aware pencil illustration for the hero's image half.
  *
- * Overlaid is an annotated circuit — the life of an article. Three hairline
- * connectors draw themselves between the vignettes in order (01 Write →
- * 02 Discuss → 03 Read), each stop marked with a square node and a small
- * mono label, while a tiny sheet of paper travels the loop: the article
- * moving from its writer, through the conversation, to its reader.
+ * The original artwork (public/hero-triangle-v2*.png, 1250×1450) is a single
+ * flat PNG, so the figures can't move independently. It was therefore split
+ * into three transparent cutouts (writer / talkers / reader) which are
+ * recomposed here at their exact original coordinates — and each vignette
+ * floats up and down on its own rhythm, so the drawing quietly breathes.
  *
- * The SVG shares the PNGs' 1250×1450 pixel space and letterboxes exactly
- * like `object-contain`, so every coordinate stays glued to the drawing.
+ * Positions/sizes are percentages of the original 1250×1450 canvas; the
+ * wrapper keeps that aspect ratio, so the composition matches the source
+ * art at any size. Dark mode swaps each cutout for its white-stroke twin.
  */
 
-const VIEW_W = 1250;
-const VIEW_H = 1450;
+// left/top/width as % of the 1250×1450 source canvas; w/h are the cutout's
+// pixel dimensions (for next/image). Each floats with its own timing.
+const VIGNETTES = [
+  {
+    name: "writer",
+    alt: "Pencil illustration of a writer at a desk",
+    left: 0, top: 28.97, width: 35.2,
+    w: 440, h: 580,
+    float: 7, duration: 5.2, delay: 0,
+  },
+  {
+    name: "talkers",
+    alt: "Pencil illustration of two people in conversation",
+    left: 58.4, top: 0, width: 41.6,
+    w: 520, h: 670,
+    float: 9, duration: 6.4, delay: 0.9,
+  },
+  {
+    name: "reader",
+    alt: "Pencil illustration of a woman reading a newspaper",
+    left: 60.8, top: 62.07, width: 27.2,
+    w: 340, h: 550,
+    float: 6, duration: 5.7, delay: 1.7,
+  },
+] as const;
 
-// The three legs of the circuit, drawn in narrative order.
-const SEGMENTS = [
-  "M 315 665 C 430 380, 700 235, 960 245", // writer → conversation
-  "M 960 245 C 1195 360, 1175 770, 1005 1050", // conversation → reader
-  "M 1005 1050 C 845 1300, 425 1160, 315 665", // reader → back to the writer
-];
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-// Same circuit as one closed path, for the traveling sheet.
-const LOOP =
-  "M 315 665 C 430 380, 700 235, 960 245 C 1195 360, 1175 770, 1005 1050 C 845 1300, 425 1160, 315 665";
-
-const STOPS: {
-  x: number;
-  y: number;
-  label: string;
-  lx: number;
-  ly: number;
-  anchor: "start" | "end";
-}[] = [
-  { x: 315, y: 665, label: "01 · WRITE", lx: 352, ly: 648, anchor: "start" },
-  { x: 960, y: 245, label: "02 · DISCUSS", lx: 916, ly: 230, anchor: "end" },
-  { x: 1005, y: 1050, label: "03 · READ", lx: 960, ly: 1034, anchor: "end" },
-];
-
-/** A small sheet of paper — border, title line in amber, two body lines. */
-function TravelingSheet() {
-  return (
-    <g>
-      <animateMotion dur="12s" repeatCount="indefinite" path={LOOP} />
-      <rect
-        x={-19}
-        y={-24}
-        width={38}
-        height={48}
-        rx={3}
-        strokeWidth={2.5}
-        className="fill-background stroke-primary"
-      />
-      <line x1={-10} y1={-12} x2={10} y2={-12} strokeWidth={3.5} strokeLinecap="round" className="stroke-primary" />
-      <line x1={-10} y1={0} x2={10} y2={0} strokeWidth={2.5} strokeLinecap="round" className="stroke-muted-foreground/80" />
-      <line x1={-10} y1={11} x2={3} y2={11} strokeWidth={2.5} strokeLinecap="round" className="stroke-muted-foreground/80" />
-    </g>
-  );
-}
-
-function IdeaCircuit() {
+export function HeroIllustration() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <motion.svg
-      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-      preserveAspectRatio="xMidYMid meet"
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.9, duration: 0.8 }}
-    >
-      {/* Hairline connectors, drawing in one after another */}
-      {SEGMENTS.map((d, i) => (
-        <motion.path
-          key={d}
-          d={d}
-          fill="none"
-          strokeWidth={1.75}
-          className="stroke-foreground/25"
-          initial={reduceMotion ? undefined : { pathLength: 0 }}
-          animate={reduceMotion ? undefined : { pathLength: 1 }}
-          transition={{ duration: 1.1, delay: 1.1 + i * 0.75, ease: "easeInOut" }}
-        />
-      ))}
-
-      {/* Square markers + step labels, appearing as their leg completes */}
-      {STOPS.map((stop, i) => (
-        <motion.g
-          key={stop.label}
-          initial={reduceMotion ? undefined : { opacity: 0 }}
-          animate={reduceMotion ? undefined : { opacity: 1 }}
-          transition={{ duration: 0.5, delay: 1.0 + i * 0.75 }}
-        >
-          <rect
-            x={stop.x - 8}
-            y={stop.y - 8}
-            width={16}
-            height={16}
-            rx={3}
-            className="fill-primary"
-          />
-          <rect
-            x={stop.x - 14}
-            y={stop.y - 14}
-            width={28}
-            height={28}
-            rx={6}
-            fill="none"
-            strokeWidth={1.5}
-            className="stroke-primary/35"
-          />
-          <text
-            x={stop.lx}
-            y={stop.ly}
-            textAnchor={stop.anchor}
-            fontSize={27}
-            letterSpacing={4}
-            className="fill-muted-foreground font-mono"
+    <div className="absolute inset-0 flex items-center justify-center p-6 sm:p-10 lg:p-14">
+      {/* Keeps the source canvas's aspect ratio so % positions line up */}
+      <div
+        className="relative max-w-full"
+        style={{ aspectRatio: "1250 / 1450", height: "100%" }}
+      >
+        {VIGNETTES.map((v, i) => (
+          <motion.div
+            key={v.name}
+            className="absolute"
+            style={{ left: `${v.left}%`, top: `${v.top}%`, width: `${v.width}%` }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.1, ease: EASE, delay: 0.35 + i * 0.25 }}
           >
-            {stop.label}
-          </text>
-        </motion.g>
-      ))}
-
-      {/* The article itself, making its rounds */}
-      {!reduceMotion && <TravelingSheet />}
-    </motion.svg>
-  );
-}
-
-export function HeroIllustration() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
-      className="absolute inset-0 p-6 sm:p-10 lg:p-14"
-    >
-      <div className="relative h-full w-full">
-        <Image
-          src="/hero-triangle-v2.png"
-          alt="Pencil illustration of a writer at a desk, two people in conversation, and a reader with a newspaper"
-          fill
-          priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="object-contain dark:hidden"
-        />
-        <Image
-          src="/hero-triangle-v2-dark.png"
-          alt=""
-          aria-hidden
-          fill
-          priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="hidden object-contain dark:block"
-        />
-        <IdeaCircuit />
+            <motion.div
+              animate={reduceMotion ? undefined : { y: [0, -v.float, 0] }}
+              transition={{
+                duration: v.duration,
+                delay: v.delay,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              {/* Light-theme cutout (dark strokes) */}
+              <Image
+                src={`/hero-${v.name}.png`}
+                alt={v.alt}
+                width={v.w}
+                height={v.h}
+                priority
+                className="h-auto w-full dark:hidden"
+              />
+              {/* Dark-theme cutout (white strokes) */}
+              <Image
+                src={`/hero-${v.name}-dark.png`}
+                alt=""
+                aria-hidden
+                width={v.w}
+                height={v.h}
+                priority
+                className="hidden h-auto w-full dark:block"
+              />
+            </motion.div>
+          </motion.div>
+        ))}
       </div>
-    </motion.div>
+    </div>
   );
 }
