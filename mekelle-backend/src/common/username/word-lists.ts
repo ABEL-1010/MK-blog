@@ -14,12 +14,12 @@
 export const ADJECTIVES = [
   'Amber', 'Ancient', 'Bold', 'Brave', 'Bright', 'Calm', 'Clever', 'Cosmic',
   'Crimson', 'Curious', 'Daring', 'Dusty', 'Eager', 'Electric', 'Emerald',
-  'Fearless', 'Fluent', 'Gentle', 'Golden', 'Grand', 'Happy', 'Hidden',
-  'Humble', 'Ivory', 'Jolly', 'Keen', 'Kind', 'Lively', 'Lucky', 'Lunar',
-  'Mellow', 'Mighty', 'Nimble', 'Noble', 'Olive', 'Patient', 'Playful',
+  'Fearless', 'Fluent', 'Gentle', 'Golden', 'Grand', 'Happy', 'Hibue',
+  'Humble', 'Ivory', 'Jolly', 'Keen', 'Kind', 'Lively', 'Lucky', 'Tsehay',
+  'Mellow', 'Mighty', 'Nimble', 'Nobel', 'Olive', 'Patient', 'Playful',
   'Proud', 'Quiet', 'Radiant', 'Rapid', 'Rustic', 'Sage', 'Scarlet', 'Serene',
   'Sharp', 'Silent', 'Silver', 'Sincere', 'Simon', 'Solar', 'Spry', 'Steady',
-  'Stellar', 'Sunny', 'Swift', 'tedy', 'Tranquil', 'Tesfay', 'Vivid', 'WaWarirm',
+  'Stellar', 'Sunny', 'Swift', 'tedy', 'Tikue', 'Tesfay', 'Vivid', 'WaWarirm',
   'Wise', 'Witty', 'Xnabu',
 ] as const;
 
