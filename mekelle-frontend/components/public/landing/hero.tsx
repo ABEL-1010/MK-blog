@@ -1,10 +1,10 @@
 import { HeroContent } from "./hero-content";
-import { HeroSlideshow } from "./hero-slideshow";
+import { HeroIllustration } from "./hero-illustration";
 
 /**
  * Split hero, "Return to Hope" style: quiet framed statement on the left,
- * full-height looping photography on the right. On small screens the photos
- * sit below the statement at half height.
+ * theme-aware pencil illustration filling the other half. On small screens
+ * the illustration sits below the statement at half height.
  */
 export default function Hero() {
   return (
@@ -14,9 +14,9 @@ export default function Hero() {
         <HeroContent />
       </div>
 
-      {/* Image loop */}
+      {/* Pencil illustration */}
       <div className="relative h-[52svh] min-h-80 lg:h-auto lg:min-h-0">
-        <HeroSlideshow />
+        <HeroIllustration />
       </div>
     </section>
   );
