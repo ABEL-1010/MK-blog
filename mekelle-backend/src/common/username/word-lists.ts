@@ -18,9 +18,9 @@ export const ADJECTIVES = [
   'Humble', 'Ivory', 'Jolly', 'Keen', 'Kind', 'Lively', 'Lucky', 'Lunar',
   'Mellow', 'Mighty', 'Nimble', 'Noble', 'Olive', 'Patient', 'Playful',
   'Proud', 'Quiet', 'Radiant', 'Rapid', 'Rustic', 'Sage', 'Scarlet', 'Serene',
-  'Sharp', 'Silent', 'Silver', 'Sincere', 'Sleek', 'Solar', 'Spry', 'Steady',
-  'Stellar', 'Sunny', 'Swift', 'Tidy', 'Tranquil', 'Trusty', 'Vivid', 'Warm',
-  'Wise', 'Witty', 'Zesty',
+  'Sharp', 'Silent', 'Silver', 'Sincere', 'Simon', 'Solar', 'Spry', 'Steady',
+  'Stellar', 'Sunny', 'Swift', 'tedy', 'Tranquil', 'Tesfay', 'Vivid', 'WaWarirm',
+  'Wise', 'Witty', 'Xnabu',
 ] as const;
 
 export const NOUNS = [
