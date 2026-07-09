@@ -20,17 +20,17 @@ export const ADJECTIVES = [
   'Proud', 'Quiet', 'Radiant', 'Rapid', 'Rustic', 'Sage', 'Scarlet', 'Serene',
   'Sharp', 'Silent', 'Silver', 'Sincere', 'Simon', 'Solar', 'Spry', 'Steady',
   'Stellar', 'Sunny', 'Swift', 'tedy', 'Tikue', 'Tesfay', 'Vivid', 'WaWarirm',
-  'Wise', 'Witty', 'Xnabu',
+  'Wise', 'Witty', 'Tsegabu', 'Yared', 'Yohannes', 'Zerihun', 'Zeray',
 ] as const;
 
 export const NOUNS = [
   'Abel', 'Abreham', 'Abubeker', 'Angesom', 'Bruk', 'Birhanu', 'Berhe', 'Brook',
-  'Gere', 'Cheetah', 'Comet', 'Coral', 'Cypress', 'Daniel', 'Damora', 'Ember',
+  'Gere', 'Cheetah', 'Comet', 'Coral', 'Yohannes', 'Daniel', 'Damora', 'Ember',
   'Frezgi', 'Fetehaneges', 'Filmon', 'Fox', 'Girmay', 'Guesh', 'Haben', 'Haileab',
   'Hermon', 'Hruy', 'Hailay', 'Haile', 'Kibromel', 'Kinfe', 'Kiros',
   'Letsh', 'Lotus', 'Lynx', 'Maple', 'Marble', 'Meadow', 'Meteor', 'Nectar',
   'Nova', 'Oak', 'Ocelot', 'Onyx', 'Orchid', 'Osprey', 'Otter', 'Panda',
   'Panther', 'Pebble', 'Pine', 'Quartz', 'Quill', 'Raven', 'Ridge', 'River',
   'Robel', 'Sable', 'Sparrow', 'Spruce', 'Summit', 'Thistle', 'Tiger',
-  'Tomas', 'Seyoum', 'Willow', 'Wolf',
+  'Tomas', 'Seyoum', 'Zeray', 'Wolf',
 ] as const;
