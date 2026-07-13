@@ -1,115 +1,95 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-import { motion, type Variants } from "motion/react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.18, delayChildren: 0.15 } },
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
 };
 
-const fade: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 1.1, ease: EASE } },
+const item: Variants = {
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
 };
 
-/** Two thin offset decagons — the layered geometric frame around the title. */
-function PolygonFrame() {
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      aria-hidden="true"
-      className="absolute inset-0 h-full w-full text-foreground/50"
-    >
-      <polygon
-        points="50,2 78.2,11.2 95.7,35.2 95.7,64.8 78.2,88.8 50,98 21.8,88.8 4.3,64.8 4.3,35.2 21.8,11.2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="0.35"
-      />
-      <polygon
-        points="64.8,4.3 88.8,21.8 98,50 88.8,78.2 64.8,95.7 35.2,95.7 11.2,78.2 2,50 11.2,21.8 35.2,4.3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="0.35"
-        opacity="0.55"
-      />
-    </svg>
-  );
-}
+const SECTIONS = ["Essays", "Film", "Culture", "Ideas"];
 
 export function HeroContent() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.div
-      variants={container}
-      initial="hidden"
-      animate="show"
-      className="flex w-full max-w-md flex-col items-center"
+      variants={reduceMotion ? undefined : container}
+      initial={reduceMotion ? undefined : "hidden"}
+      animate={reduceMotion ? undefined : "show"}
+      className="mx-auto flex max-w-3xl flex-col items-center text-center"
     >
-      {/* Framed title */}
-      <motion.div
-        variants={fade}
-        className="relative flex aspect-square w-full max-w-[24rem] items-center justify-center"
-      >
-        <PolygonFrame />
-        <h1 className="flex flex-col items-center gap-3 text-center font-serif text-[1.35rem] font-normal uppercase leading-none tracking-[0.42em] text-foreground sm:text-2xl">
-          <span>Share</span>
-          <span>Ideas</span>
-          <span>
-            Elevate<span className="text-primary">.</span>
-          </span>
-        </h1>
-      </motion.div>
-
-      {/* Justified deck, editorial-print style */}
+      {/* Eyebrow */}
       <motion.p
-        variants={fade}
-        className="mt-2 max-w-sm text-justify font-serif text-[0.95rem] leading-7 text-muted-foreground"
+        variants={item}
+        className="flex items-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.28em] text-muted-foreground"
       >
-        MK-Blog is a minimalist home for serious writing from Mekelle. Ideas
-        breathe here, thoughts find refuge, and deep thinking is protected.
-        Essays, film, culture and the weight of quiet ideas — written with
-        absolute focus, read without distraction. This is that story.
+        <span className="size-1.5 rounded-full bg-primary" />
+        MK-Blog · Mekelle
       </motion.p>
 
-      {/* Quiet letterspaced actions */}
+      {/* Headline */}
+      <motion.h1
+        variants={item}
+        className="mt-8 text-balance font-serif text-[clamp(2.75rem,6vw,5rem)] font-medium leading-[1.04] tracking-[-0.02em] text-foreground"
+      >
+        Share ideas, elevate
+        <br className="hidden sm:block" /> the{" "}
+        <em className="italic text-primary">discourse</em>.
+      </motion.h1>
+
+      {/* Deck */}
+      <motion.p
+        variants={item}
+        className="mt-7 max-w-[46ch] text-pretty text-lg leading-8 text-muted-foreground"
+      >
+        A minimalist home for essays, film and culture — where ideas breathe,
+        thoughts find refuge, and deep thinking is protected.
+      </motion.p>
+
+      {/* Actions */}
       <motion.div
-        variants={fade}
-        className="mt-10 flex items-center gap-10 text-[0.72rem] font-semibold uppercase tracking-[0.3em]"
+        variants={item}
+        className="mt-10 flex flex-col items-center gap-x-8 gap-y-4 sm:flex-row"
       >
         <Link
           href="/articles"
-          className="border-b border-foreground/60 pb-1.5 text-foreground transition-colors hover:border-primary hover:text-primary"
+          className="inline-flex h-12 items-center justify-center rounded-full bg-foreground px-8 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
         >
           Start reading
         </Link>
         <Link
           href="/write"
-          className="border-b border-transparent pb-1.5 text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+          className="text-sm font-medium text-foreground underline decoration-border underline-offset-[6px] transition-colors hover:decoration-primary"
         >
-          Write
+          Start writing
         </Link>
       </motion.div>
 
-      {/* Scroll cue pinned to the panel's foot */}
+      {/* Meta rule */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 1 }}
-        className="absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-muted-foreground"
+        variants={item}
+        className="mt-16 flex items-center gap-4 border-t border-border/70 pt-6 font-mono text-[0.7rem] uppercase tracking-[0.24em] text-muted-foreground"
       >
-        <span className="text-[0.62rem] font-semibold uppercase tracking-[0.34em]">
-          Scroll down
-        </span>
-        <motion.span
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <ChevronDown className="size-4" strokeWidth={1.5} />
-        </motion.span>
+        {SECTIONS.map((section, i) => (
+          <span key={section} className="flex items-center gap-4">
+            {i > 0 && <span className="size-1 rounded-full bg-border" />}
+            <Link
+              href={`/articles?topic=${section.toLowerCase()}`}
+              className="transition-colors hover:text-foreground"
+            >
+              {section}
+            </Link>
+          </span>
+        ))}
       </motion.div>
     </motion.div>
   );
