@@ -1,22 +1,17 @@
 import { HeroContent } from "./hero-content";
-import { HeroIllustration } from "./hero-illustration";
 
 /**
- * Split hero, "Return to Hope" style: quiet framed statement on the left,
- * theme-aware pencil illustration filling the other half. On small screens
- * the illustration sits below the statement at half height.
+ * Typography-first hero. Deliberately image-free and centered — whitespace and
+ * type hierarchy carry it. The section is transparent so a background layer
+ * (e.g. a React Bits component) can be dropped in behind `HeroContent` later
+ * without touching the composition.
  */
 export default function Hero() {
   return (
-    <section className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-2">
-      {/* Text panel */}
-      <div className="relative flex items-center justify-center px-6 py-20 sm:px-10">
+    <section className="relative flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden px-6 py-24 sm:py-32">
+      {/* Background layer slot — add ambient/React Bits background here */}
+      <div className="relative z-10 w-full">
         <HeroContent />
-      </div>
-
-      {/* Pencil illustration */}
-      <div className="relative h-[52svh] min-h-80 lg:h-auto lg:min-h-0">
-        <HeroIllustration />
       </div>
     </section>
   );
