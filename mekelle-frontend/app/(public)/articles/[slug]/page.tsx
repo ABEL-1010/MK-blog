@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { CommentSection } from "@/components/article/comment-section";
+import { RelatedArticles } from "@/components/article/related-articles";
 import { useArticle } from "@/hooks/use-articles";
 import { useSaveToReadingList } from "@/hooks/use-reading-list";
 import { recordArticleView } from "@/lib/api/articles";
@@ -59,6 +60,7 @@ export default function ArticleDetailPage() {
   }
 
   return (
+    <>
     <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
       {article.category && (
         <span className="text-sm font-semibold uppercase tracking-wide text-primary">
@@ -123,5 +125,12 @@ export default function ArticleDetailPage() {
 
       <CommentSection articleId={article.id} articleAuthorId={article.author.id} />
     </article>
+
+    <RelatedArticles
+      currentId={article.id}
+      categoryId={article.categoryId}
+      categoryName={article.category?.name ?? null}
+    />
+    </>
   );
 }
