@@ -68,20 +68,20 @@ export function GamesWidget() {
             </div>
 
             {/* Games list */}
-            <div className="flex-1 overflow-y-auto p-2">
-              <ul className="flex flex-col gap-1">
+            <div className="flex-1 overflow-y-auto p-3">
+              <ul className="flex flex-col gap-2">
                 {GAMES.map((game) => (
                   <li key={game.name}>
                     <button
                       type="button"
                       onClick={() => toast.info(`${game.name} is coming soon.`)}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted"
+                      className="flex w-full items-center gap-4 rounded-xl px-3 py-3.5 text-left transition-colors hover:bg-muted"
                     >
-                      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-lg">
+                      <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-muted text-3xl">
                         {game.emoji}
                       </span>
-                      <span className="flex-1 text-sm font-medium">{game.name}</span>
-                      <Badge variant="secondary" className="text-[0.65rem] uppercase tracking-wide">
+                      <span className="flex-1 text-base font-semibold">{game.name}</span>
+                      <Badge variant="secondary" className="text-xs uppercase tracking-wide">
                         Soon
                       </Badge>
                     </button>
