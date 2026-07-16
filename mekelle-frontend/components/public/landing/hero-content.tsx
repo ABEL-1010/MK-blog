@@ -15,7 +15,7 @@ const item: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
 };
 
-const SECTIONS = ["Essays", "Film", "Culture", "Ideas"];
+const SECTIONS = ["Essays", "Film", "Culture", "Ideas", "Confessions"];
 
 export function HeroContent() {
   const reduceMotion = useReducedMotion();
