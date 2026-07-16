@@ -41,7 +41,7 @@ export function HeroContent() {
       {/* Headline */}
       <motion.h1
         variants={item}
-        className="mt-8 text-balance font-serif text-[clamp(2.75rem,8vw,6rem)] font-bold leading-[1.02] tracking-[-0.03em] text-foreground"
+        className="mt-8 text-balance font-serif text-[clamp(2.75rem,8vw,4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-foreground"
       >
         Share ideas.
         <br />
