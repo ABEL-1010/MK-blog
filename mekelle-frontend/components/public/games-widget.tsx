@@ -42,7 +42,7 @@ export function GamesWidget() {
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={transition}
             style={{ transformOrigin: "bottom left" }}
-            className="flex h-[50vh] max-h-[560px] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background/95 shadow-2xl backdrop-blur-xl"
+            className="flex h-[60vh] max-h-[640px] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-background/95 shadow-2xl backdrop-blur-xl"
             role="dialog"
             aria-label="Games"
           >
