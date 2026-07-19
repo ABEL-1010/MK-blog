@@ -52,8 +52,8 @@ export function SiteHeader() {
   const mobileNavItems = signedIn ? [...NAV, dashboardItem] : NAV;
 
   return (
-    <header className="sticky top-4 z-50 mt-4 w-full border-b border-border/50 bg-background/60 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-background/55">
-      <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+    <header className="sticky top-4 z-50 mt-4 w-full px-4 sm:px-6">
+      <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between rounded-2xl border border-border/50 bg-background/60 px-4 shadow-lg shadow-black/5 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-background/55 sm:px-6">
         <Logo />
 
         {/* Desktop nav — absolutely centered so it stays in the middle
