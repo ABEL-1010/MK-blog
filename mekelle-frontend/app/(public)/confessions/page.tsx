@@ -1,15 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+
+type Comment = {
+  id: string;
+  text: string;
+  author: string;
+  time: string;
+};
 
 type Confession = {
   id: string;
   text: string;
   author: string;
   time: string;
+  comments: Comment[];
 };
 
 const MAX = 500;
@@ -21,18 +31,28 @@ const SEED: Confession[] = [
     text: "I pretend to have read half the books on my shelf. Every time someone mentions one, I nod like an old friend.",
     author: "Anonymous",
     time: "2h ago",
+    comments: [
+      {
+        id: "seed-1-c1",
+        text: "The shelf is a wishlist, not a résumé. You're fine.",
+        author: "Anonymous",
+        time: "1h ago",
+      },
+    ],
   },
   {
     id: "seed-2",
     text: "I moved back to Mekelle expecting to feel like a stranger. Instead the city remembered me before I remembered it.",
     author: "Anonymous",
     time: "6h ago",
+    comments: [],
   },
   {
     id: "seed-3",
     text: "I write long messages, then delete them and send 'ok'. The unsent drafts are the truest things I've ever written.",
     author: "Anonymous",
     time: "1d ago",
+    comments: [],
   },
 ];
 
@@ -54,12 +74,41 @@ export default function ConfessionsPage() {
     setSubmitting(true);
     // TODO: POST { text } to the confessions endpoint once it exists.
     setItems((prev) => [
-      { id: crypto.randomUUID(), text: value, author: "Anonymous", time: "Just now" },
+      {
+        id: crypto.randomUUID(),
+        text: value,
+        author: "Anonymous",
+        time: "Just now",
+        comments: [],
+      },
       ...prev,
     ]);
     setText("");
     setSubmitting(false);
     toast.success("Your confession has been shared, anonymously.");
+  }
+
+  // TODO: POST the comment to the backend once it exists.
+  function addComment(confessionId: string, body: string) {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === confessionId
+          ? {
+              ...item,
+              comments: [
+                ...item.comments,
+                {
+                  id: crypto.randomUUID(),
+                  text: body,
+                  author: "Anonymous",
+                  time: "Just now",
+                },
+              ],
+            }
+          : item,
+      ),
+    );
+    toast.success("Comment added.");
   }
 
   return (
@@ -113,27 +162,117 @@ export default function ConfessionsPage() {
       {/* Feed */}
       <ul className="mt-10 flex flex-col gap-4">
         {items.map((item) => (
-          <li
-            key={item.id}
-            className="rounded-2xl border border-border bg-background p-6"
-          >
-            <p className="font-serif text-lg leading-8 text-foreground">
-              <span className="mr-1 font-serif text-2xl leading-none text-primary">
-                &ldquo;
-              </span>
-              {item.text}
-            </p>
-            <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="grid size-6 place-items-center rounded-full bg-muted text-[0.65rem] font-semibold">
-                ?
-              </span>
-              <span className="font-medium text-foreground">{item.author}</span>
-              <span aria-hidden>·</span>
-              <span>{item.time}</span>
-            </div>
+          <li key={item.id}>
+            <ConfessionCard item={item} onAddComment={addComment} />
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+function ConfessionCard({
+  item,
+  onAddComment,
+}: {
+  item: Confession;
+  onAddComment: (confessionId: string, body: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+
+  const count = item.comments.length;
+
+  function submitComment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = draft.trim();
+    if (!value) {
+      toast.error("Write a comment first.");
+      return;
+    }
+    onAddComment(item.id, value);
+    setDraft("");
+  }
+
+  return (
+    <article className="rounded-2xl border border-border bg-background p-6">
+      <p className="font-serif text-lg leading-8 text-foreground">
+        <span className="mr-1 font-serif text-2xl leading-none text-primary">
+          &ldquo;
+        </span>
+        {item.text}
+      </p>
+
+      <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+        <span className="grid size-6 place-items-center rounded-full bg-muted text-[0.65rem] font-semibold">
+          ?
+        </span>
+        <span className="font-medium text-foreground">{item.author}</span>
+        <span aria-hidden>·</span>
+        <span>{item.time}</span>
+      </div>
+
+      {/* Footer action */}
+      <div className="mt-5 border-t border-border pt-4">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <MessageCircle className="size-4" />
+          {open
+            ? "Hide comments"
+            : count > 0
+              ? `Comments (${count})`
+              : "Add comment"}
+        </button>
+      </div>
+
+      {/* Comment section */}
+      {open && (
+        <div className="mt-4 flex flex-col gap-4">
+          {count > 0 && (
+            <ul className="flex flex-col gap-3">
+              {item.comments.map((comment) => (
+                <li key={comment.id} className="flex gap-3">
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-muted text-[0.65rem] font-semibold">
+                    ?
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm leading-6 text-foreground">
+                      {comment.text}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {comment.author} · {comment.time}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <form onSubmit={submitComment} className="flex items-center gap-2">
+            <label htmlFor={`comment-${item.id}`} className="sr-only">
+              Add a comment
+            </label>
+            <Input
+              id={`comment-${item.id}`}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Write a comment…"
+              className="h-10 flex-1 rounded-full px-4 text-sm"
+            />
+            <Button
+              type="submit"
+              disabled={draft.trim().length === 0}
+              className="h-10 shrink-0 rounded-full px-5 text-sm font-semibold"
+            >
+              Post
+            </Button>
+          </form>
+        </div>
+      )}
+    </article>
   );
 }
