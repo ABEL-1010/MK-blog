@@ -120,7 +120,7 @@ export default function ConfessionsPage() {
           Confessions
         </p>
         <h1 className="mt-6 text-balance font-serif text-[clamp(2.25rem,5vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.02em] text-foreground">
-          Say the quiet part.
+          Speak freely. Stay unknown.
         </h1>
         <p className="mx-auto mt-5 max-w-[44ch] text-pretty text-lg leading-8 text-muted-foreground">
           An anonymous corner of MK-Blog. No names, no profiles — just the things
