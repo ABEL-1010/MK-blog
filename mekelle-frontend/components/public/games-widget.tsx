@@ -104,12 +104,12 @@ export function GamesWidget() {
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={transition}
             aria-label="Open games"
-            className="flex items-center gap-3 rounded-full border border-border bg-background/95 py-3 pl-3 pr-6 shadow-lg backdrop-blur-xl transition-colors hover:bg-muted"
+            className="flex items-center gap-2.5 rounded-full border border-border bg-background/95 py-2.5 pl-2.5 pr-5 shadow-lg backdrop-blur-xl transition-colors hover:bg-muted"
           >
-            <span className="inline-flex size-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Gamepad2 className="size-6" />
+            <span className="inline-flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Gamepad2 className="size-5" />
             </span>
-            <span className="text-base font-semibold">Games</span>
+            <span className="text-sm font-semibold">Games</span>
           </motion.button>
         )}
       </AnimatePresence>
