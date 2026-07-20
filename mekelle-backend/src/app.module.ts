@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { AuthorsModule } from './authors/authors.module';
 import { CategoryModule } from './category/category.module';
 import { CommentsModule } from './comments/comments.module';
+import { ConfessionsModule } from './confessions/confessions.module';
 import { EventModule } from './event/event.module';
 import { FeedModule } from './feed/feed.module';
 import { MessagesModule } from './messages/messages.module';
@@ -27,6 +28,7 @@ import { TagModule } from './tag/tag.module';
     TagModule,
     ArticleModule,
     CommentsModule,
+    ConfessionsModule,
     ReviewModule,
     EventModule,
     FeedModule,
