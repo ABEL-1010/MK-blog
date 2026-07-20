@@ -38,3 +38,43 @@ export function useAddConfessionComment() {
       queryClient.invalidateQueries({ queryKey: confessionKeys.all }),
   });
 }
+
+// ── Admin moderation ────────────────────────────────────────────
+
+export function useUpdateConfession() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, text }: { id: string; text: string }) =>
+      updateConfession(id, text),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: confessionKeys.all }),
+  });
+}
+
+export function useDeleteConfession() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteConfession(id),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: confessionKeys.all }),
+  });
+}
+
+export function useUpdateConfessionComment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ commentId, text }: { commentId: string; text: string }) =>
+      updateConfessionComment(commentId, text),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: confessionKeys.all }),
+  });
+}
+
+export function useDeleteConfessionComment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (commentId: string) => deleteConfessionComment(commentId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: confessionKeys.all }),
+  });
+}
