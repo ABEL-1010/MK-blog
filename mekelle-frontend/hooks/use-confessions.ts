@@ -2,7 +2,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addConfessionComment,
   createConfession,
+  deleteConfession,
+  deleteConfessionComment,
   listConfessions,
+  updateConfession,
+  updateConfessionComment,
 } from "@/lib/api/confessions";
 
 const confessionKeys = {
