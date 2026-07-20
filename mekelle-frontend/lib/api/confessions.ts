@@ -33,3 +33,29 @@ export async function addConfessionComment(
   );
   return data;
 }
+
+// ── Admin moderation ────────────────────────────────────────────
+
+export async function updateConfession(id: string, text: string): Promise<Confession> {
+  const { data } = await axiosInstance.patch<Confession>(`/v1/confessions/${id}`, { text });
+  return data;
+}
+
+export async function deleteConfession(id: string): Promise<void> {
+  await axiosInstance.delete(`/v1/confessions/${id}`);
+}
+
+export async function updateConfessionComment(
+  commentId: string,
+  text: string,
+): Promise<ConfessionComment> {
+  const { data } = await axiosInstance.patch<ConfessionComment>(
+    `/v1/confessions/comments/${commentId}`,
+    { text },
+  );
+  return data;
+}
+
+export async function deleteConfessionComment(commentId: string): Promise<void> {
+  await axiosInstance.delete(`/v1/confessions/comments/${commentId}`);
+}
