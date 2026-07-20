@@ -14,6 +14,7 @@ import {
   Shield,
   Tag,
   Users,
+  VenetianMask,
 } from "lucide-react";
 import {
   Sidebar,
@@ -40,6 +41,7 @@ const NAV = [
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
   { href: "/admin/roles", label: "Roles", icon: Shield },
   { href: "/admin/comments", label: "Comments", icon: MessagesSquare },
+  { href: "/admin/confessions", label: "Confessions", icon: VenetianMask },
   { href: "/admin/messages", label: "Messages", icon: MessageCircle },
 ];
 
