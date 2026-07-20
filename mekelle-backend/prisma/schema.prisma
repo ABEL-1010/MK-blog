@@ -346,3 +346,31 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_log")
 }
+
+// ─────────────────────────────────────────────────────────────
+// Confessions — an anonymous wall. No author is stored, so posts
+// and their comments are always attributed to "Anonymous". Admins
+// moderate by deleting. Comments cascade with their confession.
+// ─────────────────────────────────────────────────────────────
+
+model Confession {
+  id        String   @id @default(cuid())
+  text      String
+  createdAt DateTime @default(now())
+
+  comments ConfessionComment[]
+
+  @@index([createdAt])
+  @@map("confession")
+}
+
+model ConfessionComment {
+  id           String     @id @default(cuid())
+  text         String
+  confessionId String
+  confession   Confession @relation(fields: [confessionId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@index([confessionId, createdAt])
+  @@map("confession_comment")
+}
