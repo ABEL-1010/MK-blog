@@ -39,6 +39,37 @@ export class ConfessionsService {
     });
   }
 
+  /** Admin moderation: edit a confession's text. */
+  async update(id: string, dto: CreateConfessionDto) {
+    const confession = await this.prisma.confession.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!confession) {
+      throw new NotFoundException(`Confession ${id} not found`);
+    }
+    return this.prisma.confession.update({
+      where: { id },
+      data: { text: dto.text },
+      include: { comments: { orderBy: { createdAt: 'asc' } } },
+    });
+  }
+
+  /** Admin moderation: edit a comment's text. */
+  async updateComment(commentId: string, dto: CreateConfessionCommentDto) {
+    const comment = await this.prisma.confessionComment.findUnique({
+      where: { id: commentId },
+      select: { id: true },
+    });
+    if (!comment) {
+      throw new NotFoundException(`Comment ${commentId} not found`);
+    }
+    return this.prisma.confessionComment.update({
+      where: { id: commentId },
+      data: { text: dto.text },
+    });
+  }
+
   /** Admin moderation: delete a confession (its comments cascade). */
   async remove(id: string) {
     const confession = await this.prisma.confession.findUnique({
