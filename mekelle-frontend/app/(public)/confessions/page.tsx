@@ -6,109 +6,37 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-
-type Comment = {
-  id: string;
-  text: string;
-  author: string;
-  time: string;
-};
-
-type Confession = {
-  id: string;
-  text: string;
-  author: string;
-  time: string;
-  comments: Comment[];
-};
+import {
+  useAddConfessionComment,
+  useConfessions,
+  useCreateConfession,
+} from "@/hooks/use-confessions";
+import type { Confession } from "@/lib/api/confessions";
+import { timeAgo } from "@/lib/format";
 
 const MAX = 500;
 
-// Seed content until the backend exists. New submissions are prepended locally.
-const SEED: Confession[] = [
-  {
-    id: "seed-1",
-    text: "I pretend to have read half the books on my shelf. Every time someone mentions one, I nod like an old friend.",
-    author: "Anonymous",
-    time: "2h ago",
-    comments: [
-      {
-        id: "seed-1-c1",
-        text: "The shelf is a wishlist, not a résumé. You're fine.",
-        author: "Anonymous",
-        time: "1h ago",
-      },
-    ],
-  },
-  {
-    id: "seed-2",
-    text: "I moved back to Mekelle expecting to feel like a stranger. Instead the city remembered me before I remembered it.",
-    author: "Anonymous",
-    time: "6h ago",
-    comments: [],
-  },
-  {
-    id: "seed-3",
-    text: "I write long messages, then delete them and send 'ok'. The unsent drafts are the truest things I've ever written.",
-    author: "Anonymous",
-    time: "1d ago",
-    comments: [],
-  },
-];
-
 export default function ConfessionsPage() {
   const [text, setText] = useState("");
-  const [items, setItems] = useState<Confession[]>(SEED);
-  const [submitting, setSubmitting] = useState(false);
+  const { data: confessions = [], isLoading, isError } = useConfessions();
+  const createConfession = useCreateConfession();
 
   const remaining = MAX - text.length;
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = text.trim();
     if (!value) {
       toast.error("Write something first.");
       return;
     }
-
-    setSubmitting(true);
-    // TODO: POST { text } to the confessions endpoint once it exists.
-    setItems((prev) => [
-      {
-        id: crypto.randomUUID(),
-        text: value,
-        author: "Anonymous",
-        time: "Just now",
-        comments: [],
-      },
-      ...prev,
-    ]);
-    setText("");
-    setSubmitting(false);
-    toast.success("Your confession has been shared, anonymously.");
-  }
-
-  // TODO: POST the comment to the backend once it exists.
-  function addComment(confessionId: string, body: string) {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === confessionId
-          ? {
-              ...item,
-              comments: [
-                ...item.comments,
-                {
-                  id: crypto.randomUUID(),
-                  text: body,
-                  author: "Anonymous",
-                  time: "Just now",
-                },
-              ],
-            }
-          : item,
-      ),
-    );
-    toast.success("Comment added.");
+    try {
+      await createConfession.mutateAsync(value);
+      setText("");
+      toast.success("Your confession has been shared, anonymously.");
+    } catch {
+      toast.error("Couldn't post your confession. Please try again.");
+    }
   }
 
   return (
@@ -151,47 +79,65 @@ export default function ConfessionsPage() {
           </span>
           <Button
             type="submit"
-            disabled={submitting || text.trim().length === 0}
+            disabled={createConfession.isPending || text.trim().length === 0}
             className="rounded-full px-6 text-sm font-semibold"
           >
-            Confess
+            {createConfession.isPending ? "Posting…" : "Confess"}
           </Button>
         </div>
       </form>
 
       {/* Feed */}
-      <ul className="mt-10 flex flex-col gap-4">
-        {items.map((item) => (
-          <li key={item.id}>
-            <ConfessionCard item={item} onAddComment={addComment} />
-          </li>
-        ))}
-      </ul>
+      <div className="mt-10">
+        {isLoading ? (
+          <div className="flex flex-col gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-40 animate-pulse rounded-2xl bg-muted" />
+            ))}
+          </div>
+        ) : isError ? (
+          <p className="text-center text-sm text-destructive">
+            Couldn&apos;t load confessions. Is the API running?
+          </p>
+        ) : confessions.length === 0 ? (
+          <p className="text-center text-muted-foreground">
+            No confessions yet. Be the first to say the quiet part.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {confessions.map((item) => (
+              <li key={item.id}>
+                <ConfessionCard item={item} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
 
-function ConfessionCard({
-  item,
-  onAddComment,
-}: {
-  item: Confession;
-  onAddComment: (confessionId: string, body: string) => void;
-}) {
+function ConfessionCard({ item }: { item: Confession }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const addComment = useAddConfessionComment();
 
   const count = item.comments.length;
 
-  function submitComment(event: React.FormEvent<HTMLFormElement>) {
+  async function submitComment(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = draft.trim();
     if (!value) {
       toast.error("Write a comment first.");
       return;
     }
-    onAddComment(item.id, value);
-    setDraft("");
+    try {
+      await addComment.mutateAsync({ confessionId: item.id, text: value });
+      setDraft("");
+      toast.success("Comment added.");
+    } catch {
+      toast.error("Couldn't add your comment. Please try again.");
+    }
   }
 
   return (
@@ -207,9 +153,9 @@ function ConfessionCard({
         <span className="grid size-6 place-items-center rounded-full bg-muted text-[0.65rem] font-semibold">
           ?
         </span>
-        <span className="font-medium text-foreground">{item.author}</span>
+        <span className="font-medium text-foreground">Anonymous</span>
         <span aria-hidden>·</span>
-        <span>{item.time}</span>
+        <span>{timeAgo(item.createdAt)}</span>
       </div>
 
       {/* Footer action */}
@@ -244,7 +190,7 @@ function ConfessionCard({
                       {comment.text}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {comment.author} · {comment.time}
+                      Anonymous · {timeAgo(comment.createdAt)}
                     </p>
                   </div>
                 </li>
@@ -265,10 +211,10 @@ function ConfessionCard({
             />
             <Button
               type="submit"
-              disabled={draft.trim().length === 0}
+              disabled={addComment.isPending || draft.trim().length === 0}
               className="h-10 shrink-0 rounded-full px-5 text-sm font-semibold"
             >
-              Post
+              {addComment.isPending ? "…" : "Post"}
             </Button>
           </form>
         </div>
