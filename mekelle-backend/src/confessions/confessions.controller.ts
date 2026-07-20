@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   Param,
+  Patch,
   Post,
 } from '@nestjs/common';
 import {
@@ -72,6 +73,19 @@ export class ConfessionsController {
     return this.confessions.addComment(id, dto);
   }
 
+  @Patch('comments/:commentId')
+  @Roles('ADMIN')
+  @ApiOperation({ summary: 'Edit a confession comment', description: 'Admin only.' })
+  @ApiParam({ name: 'commentId', type: String })
+  @ApiOkResponse({ type: ConfessionCommentDto })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Comment not found' })
+  updateComment(
+    @Param('commentId') commentId: string,
+    @Body() dto: CreateConfessionCommentDto,
+  ) {
+    return this.confessions.updateComment(commentId, dto);
+  }
+
   @Delete('comments/:commentId')
   @Roles('ADMIN')
   @HttpCode(204)
@@ -81,6 +95,16 @@ export class ConfessionsController {
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Comment not found' })
   removeComment(@Param('commentId') commentId: string) {
     return this.confessions.removeComment(commentId);
+  }
+
+  @Patch(':id')
+  @Roles('ADMIN')
+  @ApiOperation({ summary: 'Edit a confession', description: 'Admin only.' })
+  @ApiParam({ name: 'id', type: String })
+  @ApiOkResponse({ type: ConfessionResponseDto })
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Confession not found' })
+  update(@Param('id') id: string, @Body() dto: CreateConfessionDto) {
+    return this.confessions.update(id, dto);
   }
 
   @Delete(':id')
