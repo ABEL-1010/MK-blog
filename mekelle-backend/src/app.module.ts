@@ -17,6 +17,7 @@ import { ProfileModule } from './profile/profile.module';
 import { ReadingListModule } from './reading-list/reading-list.module';
 import { ReviewModule } from './review/review.module';
 import { TagModule } from './tag/tag.module';
+import { UploadModule } from './upload/upload.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { TagModule } from './tag/tag.module';
     ProfileModule,
     MessagesModule,
     AdminUsersModule,
+    UploadModule,
   ],
   controllers: [AppController],
   providers: [AppService],
