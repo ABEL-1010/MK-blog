@@ -41,6 +41,9 @@ export class UploadService {
 
   /** Store an uploaded image in R2 and return its public URL. */
   async uploadImage(file: Express.Multer.File): Promise<{ url: string }> {
+    if (!file) {
+      throw new BadRequestException('No file uploaded (expected field "file")');
+    }
     const ext = ALLOWED[file.mimetype];
     if (!ext) {
       throw new BadRequestException(
