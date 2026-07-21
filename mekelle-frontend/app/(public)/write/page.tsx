@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
+import { ImageUpload } from "@/components/common/image-upload";
 import { Button } from "@/components/ui/button";
 import {
   useArticle,
@@ -181,13 +182,8 @@ function WriteForm() {
           />
         </Field>
 
-        <Field label="Cover image URL">
-          <input
-            className={inputClass}
-            value={coverImage}
-            onChange={(e) => setCoverImage(e.target.value)}
-            placeholder="https://…"
-          />
+        <Field label="Cover image">
+          <ImageUpload value={coverImage} onChange={setCoverImage} />
         </Field>
 
         <div className="grid gap-6 sm:grid-cols-2">
