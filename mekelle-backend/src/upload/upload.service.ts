@@ -29,6 +29,15 @@ export class UploadService {
     // Strip any trailing slash so we can join with a single "/".
     this.publicBaseUrl = req('CLOUDFLARE_R2_PUBLIC_BASE_URL').replace(/\/+$/, '');
 
+    // The S3 API endpoint is NOT publicly viewable — using it here yields dead
+    // image links. Fail loudly so it's caught at boot, not in the browser.
+    if (this.publicBaseUrl.includes('r2.cloudflarestorage.com')) {
+      throw new Error(
+        'CLOUDFLARE_R2_PUBLIC_BASE_URL is set to the private S3 endpoint. ' +
+          'Enable public access on the bucket and use its r2.dev URL or a custom domain instead.',
+      );
+    }
+
     this.client = new S3Client({
       region: 'auto',
       endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
