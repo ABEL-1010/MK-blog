@@ -60,18 +60,29 @@ export function GamesWidget() {
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Gamepad2 className="size-4" />
-                </span>
-                <div className="leading-tight">
-                  <p className="text-sm font-semibold">Games</p>
-                  <p className="text-xs text-muted-foreground">Take a quick break</p>
+              {active ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveId(null)}
+                  className="flex items-center gap-2 text-sm font-semibold transition-colors hover:text-primary"
+                >
+                  <ArrowLeft className="size-4" />
+                  {active.name}
+                </button>
+              ) : (
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Gamepad2 className="size-4" />
+                  </span>
+                  <div className="leading-tight">
+                    <p className="text-sm font-semibold">Games</p>
+                    <p className="text-xs text-muted-foreground">Take a quick break</p>
+                  </div>
                 </div>
-              </div>
+              )}
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={close}
                 aria-label="Close games"
                 className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
@@ -79,32 +90,47 @@ export function GamesWidget() {
               </button>
             </div>
 
-            {/* Games list */}
-            <div className="flex-1 overflow-y-auto p-3">
-              <ul className="flex flex-col gap-2">
-                {GAMES.map((game) => (
-                  <li key={game.name}>
-                    <button
-                      type="button"
-                      onClick={() => toast.info(`${game.name} is coming soon.`)}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted"
-                    >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-xl">
-                        {game.emoji}
-                      </span>
-                      <span className="flex-1 text-sm font-semibold">{game.name}</span>
-                      <Badge variant="secondary" className="text-[0.65rem] uppercase tracking-wide">
-                        Soon
-                      </Badge>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {/* Body: an active game, or the list */}
+            {ActiveGame ? (
+              <div className="flex-1 overflow-y-auto p-4">
+                <ActiveGame />
+              </div>
+            ) : (
+              <>
+                <div className="flex-1 overflow-y-auto p-3">
+                  <ul className="flex flex-col gap-2">
+                    {GAMES.map((game) => (
+                      <li key={game.id}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            game.Component
+                              ? setActiveId(game.id)
+                              : toast.info(`${game.name} is coming soon.`)
+                          }
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted"
+                        >
+                          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-xl">
+                            {game.emoji}
+                          </span>
+                          <span className="flex-1 text-sm font-semibold">{game.name}</span>
+                          <Badge
+                            variant={game.Component ? "default" : "secondary"}
+                            className="text-[0.65rem] uppercase tracking-wide"
+                          >
+                            {game.Component ? "Play" : "Soon"}
+                          </Badge>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-            <p className="border-t border-border px-4 py-2.5 text-center text-xs text-muted-foreground">
-              More games coming soon
-            </p>
+                <p className="border-t border-border px-4 py-2.5 text-center text-xs text-muted-foreground">
+                  More games coming soon
+                </p>
+              </>
+            )}
           </motion.div>
         ) : (
           <motion.button
