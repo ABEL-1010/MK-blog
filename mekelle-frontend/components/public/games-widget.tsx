@@ -1,20 +1,23 @@
 "use client";
 
+import type { ComponentType } from "react";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Gamepad2, X } from "lucide-react";
+import { ArrowLeft, Gamepad2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Game2048 } from "@/components/public/games/game-2048";
 
-// Placeholder line-up — real games get wired in later. Each entry becomes a
-// row in the expanded panel.
-const GAMES = [
-  { name: "Tic-Tac-Toe", emoji: "⭕" },
-  { name: "2048", emoji: "🔢" },
-  { name: "Snake", emoji: "🐍" },
-  { name: "Memory Match", emoji: "🧠" },
-  { name: "Word Hunt", emoji: "🔤" },
-  { name: "Sudoku", emoji: "🧩" },
+// Games with a `Component` are playable in-panel; the rest toast "coming soon".
+type Game = { id: string; name: string; emoji: string; Component?: ComponentType };
+
+const GAMES: Game[] = [
+  { id: "2048", name: "2048", emoji: "🔢", Component: Game2048 },
+  { id: "tic-tac-toe", name: "Tic-Tac-Toe", emoji: "⭕" },
+  { id: "snake", name: "Snake", emoji: "🐍" },
+  { id: "memory", name: "Memory Match", emoji: "🧠" },
+  { id: "word-hunt", name: "Word Hunt", emoji: "🔤" },
+  { id: "sudoku", name: "Sudoku", emoji: "🧩" },
 ];
 
 /**
