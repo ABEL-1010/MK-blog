@@ -20,14 +20,14 @@ const METHODS = [
     icon: Landmark,
     name: "CBE — Commercial Bank of Ethiopia",
     hint: "Account number",
-    value: "1000 1234 5678 90",
+    value: "1000299567723",
   },
   {
     id: "paypal",
     icon: Wallet,
     name: "PayPal",
     hint: "For supporters abroad",
-    value: "donate@mk-blog.example",
+    value: "donate@mk-blog.com",
   },
 ];
 
