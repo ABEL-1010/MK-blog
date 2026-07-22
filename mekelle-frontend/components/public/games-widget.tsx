@@ -28,7 +28,16 @@ const GAMES: Game[] = [
  */
 export function GamesWidget() {
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
+
+  const active = GAMES.find((g) => g.id === activeId) ?? null;
+  const ActiveGame = active?.Component ?? null;
+
+  function close() {
+    setOpen(false);
+    setActiveId(null);
+  }
 
   const transition = reduceMotion
     ? { duration: 0 }
