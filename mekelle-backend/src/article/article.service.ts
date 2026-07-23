@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AuditAction, ContentStatus, Prisma } from '../generated/prisma/client';
+import { sanitizeArticleHtml } from '../common/sanitize/sanitize-html.util';
 import { sendNewArticleEmail } from '../email/mailer';
 import { FeedService } from '../feed/feed.service';
 import { PrismaService } from '../prisma/prisma.service';
