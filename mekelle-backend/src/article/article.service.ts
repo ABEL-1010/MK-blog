@@ -127,6 +127,8 @@ export class ArticleService {
     // Pull relation ids out of the DTO; the rest are plain scalar columns.
     // `authorId` comes from the authenticated session, not the request body.
     const { categoryId, tagIds, status, ...scalars } = dto;
+    // Strip any unsafe markup from the rich-text body before it is stored.
+    scalars.content = sanitizeArticleHtml(scalars.content);
     try {
       const article = await this.prisma.article.create({
         include: ARTICLE_INCLUDE,
@@ -160,6 +162,10 @@ export class ArticleService {
     this.assertCanModify(current.authorId, actor);
     // Author is immutable — an article can't be reassigned to another writer.
     const { categoryId, tagIds, status, ...scalars } = dto;
+    // Sanitize the body on edit too (content is optional on update).
+    if (typeof scalars.content === 'string') {
+      scalars.content = sanitizeArticleHtml(scalars.content);
+    }
     const wasPublished = current.status === ContentStatus.PUBLISHED;
     try {
       const article = await this.prisma.article.update({
