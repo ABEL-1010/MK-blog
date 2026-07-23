@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import { ArticleCard } from "@/components/article/article-card";
-import { FeaturedArticles } from "@/components/article/featured-articles";
+import { FeaturedCarousel } from "@/components/article/featured-carousel";
 import { useArticles } from "@/hooks/use-articles";
 import type { Article } from "@/lib/api/types";
 
