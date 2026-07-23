@@ -26,7 +26,7 @@ export function HomeSections() {
       <div className="grid gap-8 lg:grid-cols-4">
         <section className="lg:col-span-3">
           <SectionHeader title="Featured" />
-          <FeaturedArticles articles={featured} isLoading={isLoading} />
+          <FeaturedCarousel articles={featured} isLoading={isLoading} />
         </section>
 
         <aside className="lg:col-span-1">
