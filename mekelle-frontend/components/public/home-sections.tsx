@@ -15,9 +15,10 @@ export function HomeSections() {
   const { data, isLoading, isError } = useArticles();
   const published = (data ?? []).filter((article) => article.status === "PUBLISHED");
 
-  const featured = published.filter((article) => article.featured).slice(0, 4);
+  const byNewest = [...published].sort((a, b) => publishedTime(b) - publishedTime(a));
+  const featured = byNewest.slice(0, 5); // 5 latest, shown in the rotating carousel
   const mostViewed = [...published].sort((a, b) => b.viewCount - a.viewCount).slice(0, 6);
-  const latest = [...published].sort((a, b) => publishedTime(b) - publishedTime(a)).slice(0, 6);
+  const latest = byNewest.slice(0, 6);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">
