@@ -54,12 +54,12 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-4 z-50 mt-4 w-full px-4 sm:px-6">
-      <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between rounded-2xl border border-border/50 bg-background/60 px-4 shadow-lg shadow-black/5 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-background/55 sm:px-6">
+      <div className="mx-auto grid h-16 w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center rounded-2xl border border-border/50 bg-background/60 px-4 shadow-lg shadow-black/5 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-background/55 sm:px-6">
         <Logo />
 
-        {/* Desktop nav — absolutely centered so it stays in the middle
-            regardless of the logo/actions widths on either side. */}
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex">
+        {/* Desktop nav — lives in its own centered grid track, so it stays
+            viewport-centered and never overlaps the logo or the actions. */}
+        <nav className="hidden items-center justify-self-center gap-8 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.href}
