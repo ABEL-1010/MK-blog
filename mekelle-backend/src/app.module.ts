@@ -34,6 +34,7 @@ import { UploadModule } from './upload/upload.module';
     ReviewModule,
     EventModule,
     FeedModule,
+    LeaderboardModule,
     ReadingListModule,
     ProfileModule,
     MessagesModule,
