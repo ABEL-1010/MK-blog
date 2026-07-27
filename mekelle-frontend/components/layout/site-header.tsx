@@ -27,6 +27,7 @@ const NAV: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/articles", label: "Articles" },
   { href: "/confessions", label: "Confessions" },
+  { href: "/leaderboard", label: "Leaderboard" },
   { href: "/write", label: "Write" },
 ];
 
