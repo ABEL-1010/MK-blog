@@ -11,6 +11,7 @@ import { CommentsModule } from './comments/comments.module';
 import { ConfessionsModule } from './confessions/confessions.module';
 import { EventModule } from './event/event.module';
 import { FeedModule } from './feed/feed.module';
+import { LeaderboardModule } from './leaderboard/leaderboard.module';
 import { MessagesModule } from './messages/messages.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProfileModule } from './profile/profile.module';
