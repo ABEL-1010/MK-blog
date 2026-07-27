@@ -97,7 +97,7 @@ export function SiteHeader() {
               variant="ghost"
               size="sm"
               className={cn(
-                "hidden rounded-full px-4 text-sm font-semibold md:inline-flex",
+                "hidden rounded-full px-4 text-sm font-semibold lg:inline-flex",
                 isActive(pathname, dashboardItem.href)
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground",
