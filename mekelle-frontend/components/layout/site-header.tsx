@@ -137,14 +137,14 @@ export function SiteHeader() {
                 asChild
                 variant="ghost"
                 size="sm"
-                className="hidden rounded-full px-4 text-sm font-semibold md:inline-flex"
+                className="hidden rounded-full px-4 text-sm font-semibold lg:inline-flex"
               >
                 <Link href="/auth/sign-in">Sign in</Link>
               </Button>
               <Button
                 asChild
                 size="sm"
-                className="hidden rounded-full px-4 text-sm md:inline-flex"
+                className="hidden rounded-full px-4 text-sm lg:inline-flex"
               >
                 <Link href="/auth/sign-up">Sign up</Link>
               </Button>
