@@ -54,7 +54,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-4 z-50 mt-4 w-full px-4 sm:px-6">
-      <div className="mx-auto grid h-16 w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center rounded-2xl border border-border/50 bg-background/60 px-4 shadow-lg shadow-black/5 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-background/55 sm:px-6">
+      <div className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center rounded-2xl border border-border/50 bg-background/60 px-4 shadow-lg shadow-black/5 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-background/55 sm:px-6">
         <Logo />
 
         {/* Desktop nav — lives in its own centered grid track, so it stays
