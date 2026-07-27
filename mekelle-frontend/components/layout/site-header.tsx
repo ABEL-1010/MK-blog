@@ -76,7 +76,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-self-end gap-2">
           {/* Donate call-to-action — visible to everyone. */}
           <Button
             asChild
