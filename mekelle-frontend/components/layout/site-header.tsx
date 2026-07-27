@@ -176,7 +176,7 @@ function MobileNav({
           variant="ghost"
           size="icon"
           aria-label="Open navigation menu"
-          className="rounded-full text-foreground/80 hover:text-foreground md:hidden"
+          className="rounded-full text-foreground/80 hover:text-foreground lg:hidden"
         >
           <ListIcon className="size-5" />
         </Button>
