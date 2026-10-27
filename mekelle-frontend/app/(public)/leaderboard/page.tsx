@@ -7,13 +7,8 @@ import { useLeaderboard } from "@/hooks/use-leaderboard";
 import type { LeaderboardEntry } from "@/lib/api/leaderboard";
 import { cn } from "@/lib/utils";
 
-const MEDALS = ["🥇", "🥈", "🥉"];
-
 export default function LeaderboardPage() {
   const { data: entries = [], isLoading, isError } = useLeaderboard();
-
-  const top3 = entries.slice(0, 3);
-  const rest = entries.slice(3);
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
@@ -47,63 +42,15 @@ export default function LeaderboardPage() {
           No rankings yet — be the first to publish and top the board.
         </p>
       ) : (
-        <>
-          {/* Podium (top 3) */}
-          {top3.length > 0 && (
-            <div className="mt-12 grid gap-4 sm:grid-cols-3">
-              {top3.map((entry) => (
-                <PodiumCard key={entry.id} entry={entry} />
-              ))}
-            </div>
-          )}
-
-          {/* The rest */}
-          {rest.length > 0 && (
-            <ul className="mt-4 flex flex-col divide-y divide-border rounded-xl border border-border">
-              {rest.map((entry) => (
-                <li key={entry.id}>
-                  <RankRow entry={entry} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+        <ul className="mt-12 flex flex-col gap-1">
+          {entries.map((entry) => (
+            <li key={entry.id}>
+              <RankRow entry={entry} />
+            </li>
+          ))}
+        </ul>
       )}
     </div>
-  );
-}
-
-function PodiumCard({ entry }: { entry: LeaderboardEntry }) {
-  return (
-    <Link
-      href={`/authors/${entry.id}`}
-      className={cn(
-        "group flex flex-col items-center rounded-2xl border bg-background p-5 text-center transition-colors",
-        entry.rank === 1
-          ? "border-primary/40 bg-primary/5"
-          : "border-border hover:border-foreground/30",
-      )}
-    >
-      <span className="text-2xl">{MEDALS[entry.rank - 1]}</span>
-      <AuthorAvatar
-        name={entry.name}
-        image={entry.image}
-        className="mt-2 size-14 text-lg"
-      />
-      <p className="mt-3 line-clamp-1 font-semibold group-hover:underline">
-        {entry.name}
-      </p>
-      {entry.headline && (
-        <p className="line-clamp-1 text-xs text-muted-foreground">{entry.headline}</p>
-      )}
-      <p className="mt-2 font-serif text-2xl font-semibold text-primary">
-        {entry.points}
-        <span className="ml-1 text-xs font-sans font-normal text-muted-foreground">
-          pts
-        </span>
-      </p>
-      <Counts entry={entry} className="mt-2 justify-center" />
-    </Link>
   );
 }
 

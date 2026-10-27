@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { CommentSection } from "@/components/article/comment-section";
 import { RelatedArticles } from "@/components/article/related-articles";
-import { useArticle } from "@/hooks/use-articles";
+import { articleKeys, useArticle } from "@/hooks/use-articles";
 import { useSaveToReadingList } from "@/hooks/use-reading-list";
 import { recordArticleView } from "@/lib/api/articles";
 import { useSession } from "@/lib/auth-client";
@@ -19,15 +20,20 @@ export default function ArticleDetailPage() {
   const { data: article, isLoading, isError } = useArticle(slug);
   const { data: session } = useSession();
   const saveToReadingList = useSaveToReadingList();
+  const queryClient = useQueryClient();
 
   // Record one view per loaded article (guard against React's double-invoke).
   const viewedRef = useRef<string | null>(null);
   useEffect(() => {
     if (article && viewedRef.current !== article.id) {
       viewedRef.current = article.id;
-      void recordArticleView(article.id).catch(() => {});
+      void recordArticleView(article.id)
+        .then(() => queryClient.invalidateQueries({ queryKey: articleKeys.all }))
+        .catch((error: unknown) => {
+          console.warn("Failed to record article view.", error);
+        });
     }
-  }, [article]);
+  }, [article, queryClient]);
 
   if (isLoading) {
     return (

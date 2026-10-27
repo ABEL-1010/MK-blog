@@ -61,14 +61,7 @@ export function HeroContent() {
         ignore.
       </motion.p>
 
-      {/* Sub-line */}
-      <motion.p
-        variants={item}
-        className="mt-6 max-w-xl text-pretty text-base leading-7 text-muted-foreground/70"
-      >
-        The independent home for writers, thinkers and readers who care about
-        ideas — not clout.
-      </motion.p>
+      
 
       {/* Actions */}
       <motion.div
