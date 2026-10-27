@@ -48,6 +48,46 @@ export interface Article {
   tags: Tag[];
 }
 
+export interface ArticleAnalyticsBucket {
+  start: string;
+  views: number;
+  saves: number;
+  comments: number;
+}
+
+export interface ArticleAnalytics {
+  id: string;
+  title: string;
+  slug: string;
+  authorId: string;
+  authorName: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  buckets: ArticleAnalyticsBucket[];
+  totals: {
+    views: number;
+    saves: number;
+    comments: number;
+    savesPerView: number | null;
+    commentsPerView: number | null;
+  };
+}
+
+export interface ArticleAnalyticsResponse {
+  period: "week" | "month";
+  startsAt: string;
+  endsAt: string;
+  buckets: ArticleAnalyticsBucket[];
+  totals: {
+    views: number;
+    saves: number;
+    comments: number;
+    savesPerView: number | null;
+    commentsPerView: number | null;
+  };
+  articles: ArticleAnalytics[];
+}
+
 export interface Author {
   id: string;
   name: string;

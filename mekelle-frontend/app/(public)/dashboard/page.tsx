@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BookmarkSimpleIcon, ChatCircleIcon } from "@phosphor-icons/react";
-import { Plus } from "lucide-react";
+import { BarChart3, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   WriterArticleCard,
@@ -61,6 +61,12 @@ export default function DashboardPage() {
           <p className="mt-2 text-muted-foreground">Your work at a glance.</p>
         </div>
         <div className="flex items-center gap-2">
+          <Button asChild variant="outline" className="rounded-full">
+            <Link href="/dashboard/analytics">
+              <BarChart3 className="size-4" />
+              Analytics
+            </Link>
+          </Button>
           <Button asChild variant="outline" className="rounded-full">
             <Link href="/dashboard/messages">
               <ChatCircleIcon className="size-4" />

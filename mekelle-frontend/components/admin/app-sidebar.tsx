@@ -6,6 +6,7 @@ import {
   FileText,
   Folder,
   LayoutDashboard,
+  BarChart3,
   MessageCircle,
   MessagesSquare,
   MonitorSmartphone,
@@ -32,6 +33,7 @@ import { NavUser } from "@/components/admin/nav-user";
 
 const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/editorial", label: "Editorial", icon: Pencil },
   { href: "/admin/articles", label: "Articles", icon: FileText },
   { href: "/admin/categories", label: "Categories", icon: Folder },

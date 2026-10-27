@@ -34,5 +34,24 @@ export async function deleteArticle(id: string): Promise<void> {
 }
 
 export async function recordArticleView(id: string): Promise<void> {
-  await axiosInstance.post(`/v1/articles/${id}/view`);
+  const visitorId = getOrCreateVisitorId();
+  await axiosInstance.post(`/v1/articles/${id}/view`, undefined, {
+    headers: { "X-Visitor-ID": visitorId },
+  });
+}
+
+const VISITOR_ID_STORAGE_KEY = "mekelle-blog:analytics-visitor-id";
+
+function getOrCreateVisitorId(): string {
+  const existing = window.localStorage.getItem(VISITOR_ID_STORAGE_KEY);
+  if (
+    existing &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)
+  ) {
+    return existing;
+  }
+
+  const visitorId = window.crypto.randomUUID();
+  window.localStorage.setItem(VISITOR_ID_STORAGE_KEY, visitorId);
+  return visitorId;
 }

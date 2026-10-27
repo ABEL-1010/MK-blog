@@ -60,19 +60,13 @@ export default function AdminOverviewPage() {
   const { data: tags = [] } = useTags();
 
   const published = articles.filter((a) => a.status === "PUBLISHED");
-  const totalViews = articles.reduce((sum, a) => sum + a.viewCount, 0);
+  const totalViews = published.reduce((sum, a) => sum + a.viewCount, 0);
   const writers = users.filter((u) => u.role.includes("WRITER") || u.role.includes("ADMIN")).length;
 
   const ms = (iso: string) => new Date(iso).getTime();
 
   const articleTrend = cumulative(
     weeklySeries(articles.map((a) => ({ time: ms(a.createdAt), value: 1 })), STAT_WEEKS),
-  );
-  const viewsTrend = cumulative(
-    weeklySeries(
-      published.map((a) => ({ time: ms(a.publishedAt ?? a.createdAt), value: a.viewCount })),
-      STAT_WEEKS,
-    ),
   );
   const usersTrend = cumulative(
     weeklySeries(users.map((u) => ({ time: ms(u.createdAt), value: 1 })), STAT_WEEKS),
@@ -105,10 +99,9 @@ export default function AdminOverviewPage() {
           trend={articleTrend}
         />
         <StatCard
-          label="Total views"
+          label="Unique views"
           value={totalViews.toLocaleString()}
-          hint="across all articles"
-          trend={viewsTrend}
+          hint="on published articles since tracking began"
         />
         <StatCard
           label="Users"

@@ -25,7 +25,10 @@ export default function ArticleDetailPage() {
   // Record one view per loaded article (guard against React's double-invoke).
   const viewedRef = useRef<string | null>(null);
   useEffect(() => {
-    if (article && viewedRef.current !== article.id) {
+    if (
+      article?.status === "PUBLISHED" &&
+      viewedRef.current !== article.id
+    ) {
       viewedRef.current = article.id;
       void recordArticleView(article.id)
         .then(() => queryClient.invalidateQueries({ queryKey: articleKeys.all }))
