@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { AuditAction, ContentStatus, Prisma } from '../generated/prisma/client';
 import { sanitizeArticleHtml } from '../common/sanitize/sanitize-html.util';
 import { sendNewArticleEmail } from '../email/mailer';
@@ -15,15 +16,31 @@ import { UpdateArticleDto } from './dto/update-article.dto';
 
 // Relations returned with every article so the UI can show the author name,
 // category, and tags without extra round-trips.
-const ARTICLE_INCLUDE = {
+const ARTICLE_SELECT = {
+  id: true,
+  title: true,
+  slug: true,
+  excerpt: true,
+  content: true,
+  coverImage: true,
+  status: true,
+  featured: true,
+  editorial: true,
+  viewCount: true,
+  readMinutes: true,
+  publishedAt: true,
+  createdAt: true,
+  updatedAt: true,
+  authorId: true,
+  categoryId: true,
   author: {
     select: { id: true, name: true, image: true, username: true, headline: true },
   },
   category: true,
   tags: true,
-} satisfies Prisma.ArticleInclude;
+} satisfies Prisma.ArticleSelect;
 
-type ArticleWithRelations = Prisma.ArticleGetPayload<{ include: typeof ARTICLE_INCLUDE }>;
+type ArticleWithRelations = Prisma.ArticleGetPayload<{ select: typeof ARTICLE_SELECT }>;
 
 @Injectable()
 export class ArticleService {
@@ -88,7 +105,7 @@ export class ArticleService {
   findAll(): Promise<ArticleWithRelations[]> {
     return this.prisma.article.findMany({
       orderBy: { createdAt: 'desc' },
-      include: ARTICLE_INCLUDE,
+      select: ARTICLE_SELECT,
     });
   }
 
@@ -97,14 +114,14 @@ export class ArticleService {
     return this.prisma.article.findMany({
       where: { authorId },
       orderBy: { updatedAt: 'desc' },
-      include: ARTICLE_INCLUDE,
+      select: ARTICLE_SELECT,
     });
   }
 
   async findOne(id: string): Promise<ArticleWithRelations> {
     const article = await this.prisma.article.findUnique({
       where: { id },
-      include: ARTICLE_INCLUDE,
+      select: ARTICLE_SELECT,
     });
     if (!article) {
       throw new NotFoundException(`Article ${id} not found`);
@@ -115,7 +132,7 @@ export class ArticleService {
   async findBySlug(slug: string): Promise<ArticleWithRelations> {
     const article = await this.prisma.article.findUnique({
       where: { slug },
-      include: ARTICLE_INCLUDE,
+      select: ARTICLE_SELECT,
     });
     if (!article) {
       throw new NotFoundException(`Article "${slug}" not found`);
@@ -131,7 +148,7 @@ export class ArticleService {
     scalars.content = sanitizeArticleHtml(scalars.content);
     try {
       const article = await this.prisma.article.create({
-        include: ARTICLE_INCLUDE,
+        select: ARTICLE_SELECT,
         data: {
           ...scalars,
           status,
@@ -170,7 +187,7 @@ export class ArticleService {
     try {
       const article = await this.prisma.article.update({
         where: { id },
-        include: ARTICLE_INCLUDE,
+        select: ARTICLE_SELECT,
         data: {
           ...scalars,
           status,
@@ -201,7 +218,7 @@ export class ArticleService {
   ): Promise<ArticleWithRelations> {
     const current = await this.findOne(id);
     this.assertCanModify(current.authorId, actor);
-    return this.prisma.article.delete({ where: { id }, include: ARTICLE_INCLUDE });
+    return this.prisma.article.delete({ where: { id }, select: ARTICLE_SELECT });
   }
 
   // A writer may only modify their own articles; admins may modify any.
@@ -211,11 +228,34 @@ export class ArticleService {
     }
   }
 
-  /** Record a read. updateMany is a no-op (not a 404) when the id doesn't exist. */
-  async incrementViews(id: string): Promise<void> {
-    await this.prisma.article.updateMany({
-      where: { id },
-      data: { viewCount: { increment: 1 } },
+  /** Count the first view per article and pseudonymous reader only. */
+  async incrementViews(id: string, userId: string | undefined, visitorId: string | undefined): Promise<void> {
+    if (!userId && !isVisitorId(visitorId)) {
+      throw new BadRequestException('A valid X-Visitor-ID is required for anonymous views');
+    }
+
+    const identity = userId ? `user:${userId}` : `browser:${visitorId}`;
+    const viewerKey = createHash('sha256').update(identity).digest('hex');
+
+    await this.prisma.$transaction(async (transaction) => {
+      const article = await transaction.article.findFirst({
+        where: { id, status: ContentStatus.PUBLISHED },
+        select: { id: true },
+      });
+      if (!article) {
+        throw new NotFoundException(`Published article ${id} not found`);
+      }
+
+      const inserted = await transaction.articleView.createMany({
+        data: { articleId: id, viewerKey },
+        skipDuplicates: true,
+      });
+      if (inserted.count > 0) {
+        await transaction.article.update({
+          where: { id },
+          data: { viewCount: { increment: 1 } },
+        });
+      }
     });
   }
 
@@ -239,6 +279,16 @@ export class ArticleService {
         );
       }
     }
+
     return error;
   }
+}
+
+function isVisitorId(value: string | undefined): boolean {
+  return Boolean(
+    value &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        value,
+      ),
+  );
 }

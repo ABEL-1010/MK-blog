@@ -48,7 +48,23 @@ export class AuthorsService {
         articles: {
           where: { status: ContentStatus.PUBLISHED },
           orderBy: { publishedAt: 'desc' },
-          include: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            excerpt: true,
+            content: true,
+            coverImage: true,
+            status: true,
+            featured: true,
+            editorial: true,
+            viewCount: true,
+            readMinutes: true,
+            publishedAt: true,
+            createdAt: true,
+            updatedAt: true,
+            authorId: true,
+            categoryId: true,
             author: {
               select: { id: true, name: true, image: true, username: true, headline: true },
             },

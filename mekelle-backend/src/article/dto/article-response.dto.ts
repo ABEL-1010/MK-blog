@@ -75,7 +75,10 @@ export class ArticleResponseDto {
   @ApiProperty({ example: false, description: 'Whether the article is part of the Editorial Weekly' })
   editorial: boolean;
 
-  @ApiProperty({ example: 0, description: 'Number of times the article has been viewed' })
+  @ApiProperty({
+    example: 0,
+    description: 'Unique first-time views recorded since unique-view tracking began',
+  })
   viewCount: number;
 
   @ApiPropertyOptional({ example: 6, nullable: true, description: 'Estimated reading time in minutes' })

@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AdminUsersModule } from './admin-users/admin-users.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 import { ArticleModule } from './article/article.module';
 import { AuthModule } from './auth/auth.module';
 import { AuthorsModule } from './authors/authors.module';
@@ -39,6 +40,7 @@ import { UploadModule } from './upload/upload.module';
     ProfileModule,
     MessagesModule,
     AdminUsersModule,
+    AnalyticsModule,
     UploadModule,
   ],
   controllers: [AppController],

@@ -185,6 +185,7 @@ model Article {
   featured    Boolean       @default(false)
   editorial   Boolean       @default(false) // part of the "Editorial Weekly"
   viewCount   Int           @default(0)
+  legacyViewCount Int       @default(0) // Pre-unique view total retained for audit only.
   readMinutes Int? // estimated reading time
   publishedAt DateTime?
   createdAt   DateTime      @default(now())
@@ -198,6 +199,7 @@ model Article {
 
   tags            Tag[]
   readingListedBy ReadingListItem[]
+  viewEvents      ArticleView[]
   comments        Comment[]
 
   @@index([authorId])
@@ -252,6 +254,21 @@ model ReadingListItem {
   @@index([userId])
   @@index([articleId])
   @@map("reading_list_item")
+}
+
+// One row per article and pseudonymous reader. viewerKey is a server-side
+// SHA-256 digest; raw account IDs and browser UUIDs are never stored here.
+model ArticleView {
+  id        String   @id @default(cuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  viewerKey String
+  createdAt DateTime @default(now())
+
+  @@unique([articleId, viewerKey])
+  @@index([articleId, createdAt])
+  @@index([createdAt])
+  @@map("article_view")
 }
 
 // ─────────────────────────────────────────────────────────────

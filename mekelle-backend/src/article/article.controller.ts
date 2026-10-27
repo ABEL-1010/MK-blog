@@ -1,8 +1,19 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiHeader,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -10,7 +21,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { CurrentUser, Public } from '../auth/auth.decorators';
+import { CurrentUser, OptionalAuth, Public } from '../auth/auth.decorators';
 import { ErrorResponseDto } from '../common/dto/error-response.dto';
 import { ArticleService } from './article.service';
 import { ArticleResponseDto } from './dto/article-response.dto';
@@ -77,16 +88,31 @@ export class ArticleController {
   }
 
   @Post(':id/view')
-  @Public()
+  @OptionalAuth()
   @HttpCode(204)
   @ApiOperation({
     summary: 'Record a view',
-    description: 'Increments the article view count by one.',
+    description:
+      'Counts the first view for this account, or for the anonymous browser identified by X-Visitor-ID. Author views count too.',
+  })
+  @ApiHeader({
+    name: 'X-Visitor-ID',
+    required: false,
+    description: 'Persistent random browser UUID used only when the request is anonymous.',
   })
   @ApiParam({ name: 'id', type: String, example: 'cm9x7v6yx0000u8s8p2h9a1bc' })
+  @ApiBadRequestResponse({ type: ErrorResponseDto, description: 'Anonymous visitor ID is invalid' })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: 'Published article was not found',
+  })
   @ApiNoContentResponse({ description: 'View recorded' })
-  recordView(@Param('id') id: string) {
-    return this.articles.incrementViews(id);
+  recordView(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: string } | undefined,
+    @Headers('x-visitor-id') visitorId: string | undefined,
+  ) {
+    return this.articles.incrementViews(id, user?.id, visitorId);
   }
 
   @Patch(':id')
