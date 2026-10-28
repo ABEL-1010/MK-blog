@@ -13,7 +13,8 @@ export class LeaderboardController {
   @Public()
   @ApiOperation({
     summary: 'Author leaderboard',
-    description: 'Top authors ranked by points (published articles + comments).',
+    description:
+      'Top authors ranked by the ML service (z-scored articles, views, comments received and Wilson-bounded save rate). Falls back to points (articles×10 + comments×1) when the ML service is unavailable; see rankingMethod.',
   })
   @ApiOkResponse({ type: LeaderboardEntryDto, isArray: true })
   list() {
