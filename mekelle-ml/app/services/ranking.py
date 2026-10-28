@@ -18,11 +18,18 @@ def rank_authors(
     Views and comments are log-transformed because their distributions are
     heavily right-skewed. The save rate uses the Wilson lower bound, so an
     author with 1 save out of 2 views does not beat one with 40 out of 100.
+
+    Saves are capped at views. A save without a recorded view is possible
+    (views were reset when unique-view tracking started, and an article can
+    be saved from a list), but a proportion above 1 is meaningless.
     """
     if not authors:
         return []
 
-    save_rate_lower = [wilson_interval(a["saves"], a["views"], confidence)[0] for a in authors]
+    saves = [min(a["saves"], a["views"]) for a in authors]
+    save_rate_lower = [
+        wilson_interval(s, a["views"], confidence)[0] for s, a in zip(saves, authors)
+    ]
     metrics = {
         "articles": z_scores([a["articles"] for a in authors]),
         "views": z_scores(np.log1p([a["views"] for a in authors])),
@@ -40,7 +47,7 @@ def rank_authors(
                 "name": author.get("name"),
                 "score": score,
                 "z_scores": z,
-                "save_rate": author["saves"] / author["views"] if author["views"] else 0.0,
+                "save_rate": saves[i] / author["views"] if author["views"] else 0.0,
                 "save_rate_lower": save_rate_lower[i],
             }
         )

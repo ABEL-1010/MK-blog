@@ -1,8 +1,22 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ContentStatus, Prisma } from '../generated/prisma/client';
 import { MlService } from '../ml/ml.service';
+import { MlRankingMetric } from '../ml/ml.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { LeaderboardEntryDto } from './dto/leaderboard-entry.dto';
+
+// The statistical ranking is defined here, not in the ML service: NestJS sends
+// these values on every call, so this is the single place to tune the board.
+// The score is the weighted sum of each metric's z-score. Weights sum to 1.
+export const RANKING_WEIGHTS: Readonly<Record<MlRankingMetric, number>> = {
+  articles: 0.4, // published articles
+  views: 0.2, // log(1 + unique views)
+  save_rate: 0.25, // Wilson lower bound of saves / views
+  comments: 0.15, // log(1 + comments received, excluding self-comments)
+};
+
+// Confidence level of the Wilson interval used for the save rate.
+export const RANKING_CONFIDENCE = 0.95;
 
 // Points: a published article is worth far more than a comment, so the board
 // rewards writing without ignoring engagement. Points are always returned, and
@@ -63,9 +77,10 @@ export class LeaderboardService {
         name: a.name,
         articles: a.articleCount,
         views: a.viewCount,
-        saves: a.saveCount,
+        saves: cappedSaves(a),
         comments: a.commentsReceived,
       })),
+      { weights: { ...RANKING_WEIGHTS }, confidence: RANKING_CONFIDENCE },
     );
 
     const byId = new Map(authors.map((a) => [a.id, a]));
@@ -103,7 +118,9 @@ export class LeaderboardService {
         rankingMethod: 'points' as const,
         score: null,
         saveRate:
-          author.viewCount > 0 ? round(author.saveCount / author.viewCount) : 0,
+          author.viewCount > 0
+            ? round(cappedSaves(author) / author.viewCount)
+            : 0,
         saveRateLower: null,
         zScores: null,
       }));
@@ -111,7 +128,7 @@ export class LeaderboardService {
 
   /** Per-author counts: articles and comments written, plus engagement received. */
   private async loadActivity(): Promise<AuthorActivity[]> {
-    const [users, articles] = await Promise.all([
+    const [users, articles, commentsReceived] = await Promise.all([
       this.prisma.user.findMany({
         where: AUTHOR_ROLE_FILTER,
         select: {
@@ -135,26 +152,33 @@ export class LeaderboardService {
           authorId: true,
           // Unique views, see ArticleView.
           viewCount: true,
-          _count: { select: { readingListedBy: true, comments: true } },
+          _count: { select: { readingListedBy: true } },
         },
       }),
+      // Comments received on published articles, excluding the author's own
+      // comments, so authors cannot raise their score by replying to
+      // themselves. Prisma's count filters cannot compare a comment's author
+      // with its article's author, hence the join.
+      this.prisma.$queryRaw<{ authorId: string; count: number }[]>(Prisma.sql`
+        SELECT a."authorId", COUNT(*)::int AS count
+        FROM "comment" c
+        JOIN "article" a ON a."id" = c."articleId"
+        WHERE a."status" = 'PUBLISHED'
+          AND c."authorId" <> a."authorId"
+        GROUP BY a."authorId"
+      `),
     ]);
 
-    const engagement = new Map<
-      string,
-      { views: number; saves: number; comments: number }
-    >();
+    const engagement = new Map<string, { views: number; saves: number }>();
     for (const article of articles) {
-      const totals = engagement.get(article.authorId) ?? {
-        views: 0,
-        saves: 0,
-        comments: 0,
-      };
+      const totals = engagement.get(article.authorId) ?? { views: 0, saves: 0 };
       totals.views += article.viewCount;
       totals.saves += article._count.readingListedBy;
-      totals.comments += article._count.comments;
       engagement.set(article.authorId, totals);
     }
+    const commentsByAuthor = new Map(
+      commentsReceived.map((row) => [row.authorId, row.count]),
+    );
 
     return users.map((user) => {
       const articleCount = user._count.articles;
@@ -170,11 +194,21 @@ export class LeaderboardService {
         commentCount,
         viewCount: received?.views ?? 0,
         saveCount: received?.saves ?? 0,
-        commentsReceived: received?.comments ?? 0,
+        commentsReceived: commentsByAuthor.get(user.id) ?? 0,
         points: articleCount * ARTICLE_POINTS + commentCount * COMMENT_POINTS,
       };
     });
   }
+}
+
+/**
+ * Saves capped at views. Saves can exceed recorded views (views restarted at
+ * zero with unique-view tracking, and articles can be saved from a list),
+ * but a save rate above 1 is meaningless and breaks the Wilson interval.
+ * The raw saveCount is still returned for display.
+ */
+function cappedSaves(author: { saveCount: number; viewCount: number }) {
+  return Math.min(author.saveCount, author.viewCount);
 }
 
 function round(value: number, digits = 4): number {

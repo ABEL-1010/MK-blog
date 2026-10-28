@@ -45,6 +45,10 @@ def wilson_interval(successes: int, trials: int, confidence: float = 0.95) -> tu
     """
     if trials <= 0:
         return 0.0, 0.0
+    if not 0 <= successes <= trials:
+        raise StatsError(
+            f"successes must be between 0 and trials, got {successes} of {trials}"
+        )
     z = _z_critical(confidence)
     p = successes / trials
     denom = 1 + z**2 / trials

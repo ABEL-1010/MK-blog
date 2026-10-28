@@ -59,7 +59,8 @@ export class LeaderboardEntryDto {
 
   @ApiProperty({
     example: 57,
-    description: 'Comments received on published articles',
+    description:
+      "Comments received on published articles, excluding the author's own",
   })
   commentsReceived: number;
 

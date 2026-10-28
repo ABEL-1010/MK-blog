@@ -2,7 +2,11 @@ import { Logger } from '@nestjs/common';
 import { MlService, MlServiceError } from '../ml/ml.service';
 import { MlRankedAuthor } from '../ml/ml.types';
 import { PrismaService } from '../prisma/prisma.service';
-import { LeaderboardService } from './leaderboard.service';
+import {
+  LeaderboardService,
+  RANKING_CONFIDENCE,
+  RANKING_WEIGHTS,
+} from './leaderboard.service';
 
 const user = (
   id: string,
@@ -29,9 +33,11 @@ const ranked = (id: string, rank: number, score: number): MlRankedAuthor => ({
 });
 
 describe('LeaderboardService', () => {
+  //the error is
   let prisma: {
     user: { findMany: jest.Mock };
     article: { findMany: jest.Mock };
+    $queryRaw: jest.Mock;
   };
   let ml: { rankAuthors: jest.Mock };
   let service: LeaderboardService;
@@ -52,20 +58,24 @@ describe('LeaderboardService', () => {
           {
             authorId: 'popular',
             viewCount: 900,
-            _count: { readingListedBy: 80, comments: 30 },
+            _count: { readingListedBy: 80 },
           },
           {
             authorId: 'popular',
             viewCount: 100,
-            _count: { readingListedBy: 20, comments: 10 },
+            _count: { readingListedBy: 20 },
           },
           {
             authorId: 'prolific',
             viewCount: 50,
-            _count: { readingListedBy: 1, comments: 0 },
+            _count: { readingListedBy: 1 },
           },
         ]),
       },
+      // Comments received, already excluding self-comments in SQL.
+      $queryRaw: jest
+        .fn()
+        .mockResolvedValue([{ authorId: 'popular', count: 40 }]),
     };
     ml = { rankAuthors: jest.fn() };
     service = new LeaderboardService(
@@ -85,24 +95,38 @@ describe('LeaderboardService', () => {
 
     await service.list();
 
-    expect(ml.rankAuthors).toHaveBeenCalledWith([
-      {
-        id: 'prolific',
-        name: 'Prolific',
-        articles: 5,
-        views: 50,
-        saves: 1,
-        comments: 0,
-      },
-      {
-        id: 'popular',
-        name: 'Popular',
-        articles: 2,
-        views: 1000,
-        saves: 100,
-        comments: 40,
-      },
+    expect(ml.rankAuthors).toHaveBeenCalledWith(
+      [
+        {
+          id: 'prolific',
+          name: 'Prolific',
+          articles: 5,
+          views: 50,
+          saves: 1,
+          comments: 0,
+        },
+        {
+          id: 'popular',
+          name: 'Popular',
+          articles: 2,
+          views: 1000,
+          saves: 100,
+          comments: 40,
+        },
+      ],
+      { weights: RANKING_WEIGHTS, confidence: RANKING_CONFIDENCE },
+    );
+  });
+
+  it('defines weights for every metric that sum to 1', () => {
+    expect(Object.keys(RANKING_WEIGHTS).sort()).toEqual([
+      'articles',
+      'comments',
+      'save_rate',
+      'views',
     ]);
+    const total = Object.values(RANKING_WEIGHTS).reduce((a, b) => a + b, 0);
+    expect(total).toBeCloseTo(1);
   });
 
   it('uses the ML order and exposes the statistics', async () => {
@@ -146,9 +170,55 @@ describe('LeaderboardService', () => {
     });
   });
 
+  it('caps saves at views before sending them to the ML service', async () => {
+    prisma.article.findMany.mockResolvedValue([
+      {
+        authorId: 'prolific',
+        viewCount: 2,
+        _count: { readingListedBy: 3 },
+      },
+    ]);
+    ml.rankAuthors.mockResolvedValue([ranked('prolific', 1, 0.5)]);
+
+    const result = await service.list();
+
+    const sent = (
+      ml.rankAuthors.mock.calls[0] as [{ id: string; saves: number }[]]
+    )[0];
+    expect(sent.find((a) => a.id === 'prolific')?.saves).toBe(2);
+    // The raw count is still shown on the page.
+    expect(result.find((r) => r.id === 'prolific')?.saveCount).toBe(3);
+  });
+
+  it('caps the fallback save rate at 1', async () => {
+    prisma.article.findMany.mockResolvedValue([
+      {
+        authorId: 'prolific',
+        viewCount: 2,
+        _count: { readingListedBy: 3 },
+      },
+    ]);
+    ml.rankAuthors.mockRejectedValue(new MlServiceError('down'));
+
+    const result = await service.list();
+
+    expect(result.find((r) => r.id === 'prolific')?.saveRate).toBe(1);
+  });
+
+  it('excludes self-comments from comments received', async () => {
+    ml.rankAuthors.mockResolvedValue([]);
+
+    await service.list();
+
+    const [query] = prisma.$queryRaw.mock.calls[0] as [{ sql: string }];
+    expect(query.sql).toContain('c."authorId" <> a."authorId"');
+    expect(query.sql).toContain(`a."status" = 'PUBLISHED'`);
+  });
+
   it('skips the ML call when nobody has any points', async () => {
     prisma.user.findMany.mockResolvedValue([user('idle', 'Idle', 0, 0)]);
     prisma.article.findMany.mockResolvedValue([]);
+    prisma.$queryRaw.mockResolvedValue([]);
 
     expect(await service.list()).toEqual([]);
     expect(ml.rankAuthors).not.toHaveBeenCalled();

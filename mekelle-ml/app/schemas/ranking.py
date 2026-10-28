@@ -1,6 +1,12 @@
 """Request and response models for ranking endpoints."""
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+# Metrics the ranking knows. An unknown key in the weights is rejected rather
+# than silently ignored, so a typo cannot quietly drop a metric.
+RankingMetric = Literal["articles", "views", "save_rate", "comments"]
 
 
 class AuthorActivity(BaseModel):
@@ -16,9 +22,20 @@ class AuthorRankingIn(BaseModel):
     authors: list[AuthorActivity] = Field(min_length=1)
     confidence: float = Field(default=0.95, gt=0, lt=1)
     # How much each standardized metric contributes to the final score.
-    weights: dict[str, float] = Field(
+    # The leaderboard always sends its own weights from NestJS. This default
+    # only applies to direct callers such as notebooks or the /docs page.
+    weights: dict[RankingMetric, float] = Field(
         default={"articles": 0.4, "views": 0.2, "save_rate": 0.25, "comments": 0.15}
     )
+
+    @field_validator("weights")
+    @classmethod
+    def check_weights(cls, weights: dict[str, float]) -> dict[str, float]:
+        if any(w < 0 for w in weights.values()):
+            raise ValueError("weights must be non-negative")
+        if sum(weights.values()) == 0:
+            raise ValueError("at least one weight must be positive")
+        return weights
 
 
 class RankedAuthor(BaseModel):

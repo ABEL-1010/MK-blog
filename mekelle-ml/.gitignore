@@ -8,5 +8,7 @@ __pycache__/
 models/*
 !models/.gitkeep
 
+docs/*   
+
 # Notebook checkpoints
 .ipynb_checkpoints/

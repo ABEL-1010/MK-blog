@@ -67,6 +67,12 @@ class TestConfidenceIntervals:
         assert lower == pytest.approx(0.4902, abs=1e-4)
         assert upper == pytest.approx(0.9433, abs=1e-4)
 
+    def test_wilson_rejects_impossible_counts(self):
+        with pytest.raises(StatsError):
+            inference.wilson_interval(3, 2)
+        with pytest.raises(StatsError):
+            inference.wilson_interval(-1, 2)
+
     def test_wilson_stays_in_unit_interval(self):
         lower, upper = inference.wilson_interval(0, 5)
         assert lower == 0.0
@@ -116,6 +122,17 @@ class TestRanking:
         result = ranking.rank_authors(authors, weights)
         assert [r["id"] for r in result][0] == "steady"
         assert [r["rank"] for r in result] == [1, 2, 3]
+
+    def test_saves_above_views_are_capped(self):
+        authors = [
+            {"id": "more-saves", "articles": 2, "views": 2, "saves": 3, "comments": 0},
+            {"id": "normal", "articles": 1, "views": 10, "saves": 1, "comments": 0},
+        ]
+        weights = {"articles": 0.4, "views": 0.2, "save_rate": 0.25, "comments": 0.15}
+        result = ranking.rank_authors(authors, weights)
+        capped = next(r for r in result if r["id"] == "more-saves")
+        assert capped["save_rate"] == 1.0
+        assert capped["save_rate_lower"] == pytest.approx(inference.wilson_interval(2, 2)[0])
 
     def test_bayesian_average_shrinks_small_samples(self):
         items = [
