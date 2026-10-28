@@ -1,14 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { FileText, MessageCircle, Trophy } from "lucide-react";
+import { Bookmark, Eye, FileText, Info, MessageCircle, Trophy } from "lucide-react";
 import { AuthorAvatar } from "@/components/author/author-avatar";
-import { useLeaderboard } from "@/hooks/use-leaderboard";
-import type { LeaderboardEntry } from "@/lib/api/leaderboard";
+import { useLeaderboard, useLeaderboardMethodology } from "@/hooks/use-leaderboard";
+import type { LeaderboardEntry, RankingMethod } from "@/lib/api/leaderboard";
 import { cn } from "@/lib/utils";
+
+// Used until the methodology endpoint answers, or if it fails.
+const DEFAULT_ARTICLE_POINTS = 10;
+const DEFAULT_COMMENT_POINTS = 1;
+
+const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
 export default function LeaderboardPage() {
   const { data: entries = [], isLoading, isError } = useLeaderboard();
+  const { data: methodology } = useLeaderboardMethodology();
+
+  // The backend ranks the whole board one way, so the first entry tells us
+  // which. Before data arrives, assume the normal statistical mode.
+  const method: RankingMethod = entries[0]?.rankingMethod ?? "statistical";
+  const articlePoints = methodology?.fallback.articlePoints ?? DEFAULT_ARTICLE_POINTS;
+  const commentPoints = methodology?.fallback.commentPoints ?? DEFAULT_COMMENT_POINTS;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
@@ -22,9 +35,28 @@ export default function LeaderboardPage() {
           Top contributors.
         </h1>
         <p className="mx-auto mt-5 max-w-[46ch] text-pretty text-lg leading-8 text-muted-foreground">
-          Ranked by points — every published article earns 10, every comment 1.
-          Write more, climb higher.
+          {method === "statistical" ? (
+            <>
+              Ranked by a combined score of writing, reach, saves and discussion.
+              A score of 0 is the average author.
+            </>
+          ) : (
+            <>
+              Ranked by points — every published article earns {articlePoints},
+              every comment {commentPoints}. Write more, climb higher.
+            </>
+          )}
         </p>
+        {method === "points" && !isLoading && !isError && entries.length > 0 && (
+          <p
+            role="status"
+            className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border bg-muted/50 px-3.5 py-1.5 text-xs text-muted-foreground"
+          >
+            <Info className="size-3.5 shrink-0" />
+            The statistical ranking is temporarily unavailable, so the board is
+            showing points.
+          </p>
+        )}
       </div>
 
       {isLoading ? (
@@ -71,13 +103,39 @@ function RankRow({ entry }: { entry: LeaderboardEntry }) {
         )}
       </div>
       <Counts entry={entry} className="hidden sm:flex" />
-      <span className="w-14 shrink-0 text-right text-sm font-bold tabular-nums">
+      <Score entry={entry} />
+    </Link>
+  );
+}
+
+/** Main number: the score in standard deviations, with points underneath. */
+function Score({ entry }: { entry: LeaderboardEntry }) {
+  if (entry.rankingMethod === "points" || entry.score === null) {
+    return (
+      <span className="w-16 shrink-0 text-right text-sm font-bold tabular-nums">
         {entry.points}
         <span className="ml-0.5 text-[0.65rem] font-normal text-muted-foreground">
           pts
         </span>
       </span>
-    </Link>
+    );
+  }
+
+  return (
+    <span
+      className="flex w-16 shrink-0 flex-col items-end leading-tight"
+      title={describeScore(entry.score)}
+    >
+      <span className="text-sm font-bold tabular-nums">
+        {formatScore(entry.score)}
+        <span className="ml-0.5 text-[0.65rem] font-normal text-muted-foreground">
+          σ
+        </span>
+      </span>
+      <span className="text-[0.65rem] tabular-nums text-muted-foreground">
+        {entry.points} pts
+      </span>
+    </span>
   );
 }
 
@@ -88,16 +146,54 @@ function Counts({
   entry: LeaderboardEntry;
   className?: string;
 }) {
+  // The score counts comments received, points count comments written, so
+  // show whichever one drives the active ranking.
+  const statistical = entry.rankingMethod === "statistical";
+  const comments = statistical ? entry.commentsReceived : entry.commentCount;
+
   return (
     <div className={cn("flex items-center gap-3 text-xs text-muted-foreground", className)}>
-      <span className="inline-flex items-center gap-1" title="Published articles">
-        <FileText className="size-3.5" />
-        {entry.articleCount}
-      </span>
-      <span className="inline-flex items-center gap-1" title="Comments">
-        <MessageCircle className="size-3.5" />
-        {entry.commentCount}
-      </span>
+      <Count icon={FileText} label="Published articles" value={entry.articleCount} />
+      <Count icon={Eye} label="Unique views" value={entry.viewCount} />
+      <Count icon={Bookmark} label="Reading-list saves" value={entry.saveCount} />
+      <Count
+        icon={MessageCircle}
+        label={statistical ? "Comments received" : "Comments written"}
+        value={comments}
+      />
     </div>
   );
+}
+
+function Count({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: typeof FileText;
+  label: string;
+  value: number;
+}) {
+  return (
+    <span className="inline-flex min-w-9 items-center gap-1 tabular-nums" title={`${label}: ${value}`}>
+      <Icon className="size-3.5 shrink-0" aria-hidden />
+      <span className="sr-only">{label}:</span>
+      {compact.format(value)}
+    </span>
+  );
+}
+
+/** "+0.43", "−1.20" or "0.00", with a true minus sign. */
+function formatScore(score: number): string {
+  const rounded = Math.round(score * 100) / 100;
+  if (rounded === 0) return "0.00";
+  const sign = rounded > 0 ? "+" : "−";
+  return `${sign}${Math.abs(rounded).toFixed(2)}`;
+}
+
+function describeScore(score: number): string {
+  const rounded = Math.round(score * 100) / 100;
+  if (rounded === 0) return "About the same as the average author";
+  const direction = rounded > 0 ? "above" : "below";
+  return `${Math.abs(rounded).toFixed(2)} standard deviations ${direction} the average author`;
 }
