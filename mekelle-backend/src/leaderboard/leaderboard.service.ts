@@ -132,7 +132,7 @@ export class LeaderboardService {
         articlePoints: ARTICLE_POINTS,
         commentPoints: COMMENT_POINTS,
         description:
-          'Used when the statistics service is unavailable. Each entry’s rankingMethod says which ranking produced the board.',
+          'Used when the statistics service is unavailable. The leaderboard shows a notice when this happens.',
       },
       eligibility: 'Writers and admins with at least 1 point',
       maxEntries: TOP_N,

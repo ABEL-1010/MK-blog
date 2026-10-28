@@ -1,21 +1,32 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Bookmark, Eye, FileText, Info, MessageCircle, Trophy } from "lucide-react";
+import { ChevronDown, Info, Trophy } from "lucide-react";
 import { AuthorAvatar } from "@/components/author/author-avatar";
+import { type BoardStats, computeBoardStats } from "@/components/leaderboard/board-stats";
+import { Counts } from "@/components/leaderboard/counts";
+import { RankingExplainer } from "@/components/leaderboard/ranking-explainer";
+import { ScoreBreakdown } from "@/components/leaderboard/score-breakdown";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { useLeaderboard, useLeaderboardMethodology } from "@/hooks/use-leaderboard";
-import type { LeaderboardEntry, RankingMethod } from "@/lib/api/leaderboard";
+import type {
+  LeaderboardEntry,
+  LeaderboardMethodology,
+  RankingMethod,
+} from "@/lib/api/leaderboard";
+import { formatSigned } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
 // Used until the methodology endpoint answers, or if it fails.
 const DEFAULT_ARTICLE_POINTS = 10;
 const DEFAULT_COMMENT_POINTS = 1;
 
-const compact = new Intl.NumberFormat("en", { notation: "compact" });
-
 export default function LeaderboardPage() {
   const { data: entries = [], isLoading, isError } = useLeaderboard();
-  const { data: methodology } = useLeaderboardMethodology();
+  const methodologyQuery = useLeaderboardMethodology();
+  const methodology = methodologyQuery.data;
+  const board = useMemo(() => computeBoardStats(entries), [entries]);
 
   // The backend ranks the whole board one way, so the first entry tells us
   // which. Before data arrives, assume the normal statistical mode.
@@ -26,7 +37,7 @@ export default function LeaderboardPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
       {/* Intro */}
-      <div className="text-center">
+      <div className="flex flex-col items-center text-center">
         <p className="flex items-center justify-center gap-2.5 font-mono text-xs font-medium uppercase tracking-[0.28em] text-muted-foreground">
           <Trophy className="size-3.5 text-primary" />
           Leaderboard
@@ -47,10 +58,15 @@ export default function LeaderboardPage() {
             </>
           )}
         </p>
+        <RankingExplainer
+          methodology={methodology}
+          isLoading={methodologyQuery.isLoading}
+          isError={methodologyQuery.isError}
+        />
         {method === "points" && !isLoading && !isError && entries.length > 0 && (
           <p
             role="status"
-            className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border bg-muted/50 px-3.5 py-1.5 text-xs text-muted-foreground"
+            className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border bg-muted/50 px-3.5 py-1.5 text-xs text-muted-foreground"
           >
             <Info className="size-3.5 shrink-0" />
             The statistical ranking is temporarily unavailable, so the board is
@@ -74,37 +90,71 @@ export default function LeaderboardPage() {
           No rankings yet — be the first to publish and top the board.
         </p>
       ) : (
-        <ul className="mt-12 flex flex-col gap-1">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <RankRow entry={entry} />
-            </li>
-          ))}
-        </ul>
+        <TooltipProvider delayDuration={150}>
+          <ul className="mt-12 flex flex-col gap-1">
+            {entries.map((entry) => (
+              <li key={entry.id}>
+                <RankRow entry={entry} board={board} methodology={methodology} />
+              </li>
+            ))}
+          </ul>
+        </TooltipProvider>
       )}
     </div>
   );
 }
 
-function RankRow({ entry }: { entry: LeaderboardEntry }) {
+function RankRow({
+  entry,
+  board,
+  methodology,
+}: {
+  entry: LeaderboardEntry;
+  board: BoardStats;
+  methodology: LeaderboardMethodology | undefined;
+}) {
+  const [open, setOpen] = useState(false);
+  const panelId = `breakdown-${entry.id}`;
+
   return (
-    <Link
-      href={`/authors/${entry.id}`}
-      className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/40"
-    >
-      <span className="w-6 shrink-0 text-center font-mono text-sm font-semibold tabular-nums text-muted-foreground">
-        {entry.rank}
-      </span>
-      <AuthorAvatar name={entry.name} image={entry.image} className="size-9 text-sm" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold">{entry.name}</p>
-        {entry.headline && (
-          <p className="truncate text-xs text-muted-foreground">{entry.headline}</p>
-        )}
+    <>
+      <div className="flex items-center rounded-lg transition-colors hover:bg-muted/40">
+        {/* The link and the expand button are siblings, so expanding never navigates. */}
+        <Link
+          href={`/authors/${entry.id}`}
+          className="flex min-w-0 flex-1 items-center gap-4 py-3 pl-4"
+        >
+          <span className="w-6 shrink-0 text-center font-mono text-sm font-semibold tabular-nums text-muted-foreground">
+            {entry.rank}
+          </span>
+          <AuthorAvatar name={entry.name} image={entry.image} className="size-9 text-sm" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{entry.name}</p>
+            {entry.headline && (
+              <p className="truncate text-xs text-muted-foreground">{entry.headline}</p>
+            )}
+          </div>
+          <Counts entry={entry} className="hidden sm:flex" />
+          <Score entry={entry} />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={`${open ? "Hide" : "Show"} score breakdown for ${entry.name}`}
+          className="mx-1 inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mr-2"
+        >
+          <ChevronDown
+            className={cn("size-4 transition-transform", open && "rotate-180")}
+            aria-hidden
+          />
+        </button>
       </div>
-      <Counts entry={entry} className="hidden sm:flex" />
-      <Score entry={entry} />
-    </Link>
+      {open && (
+        <ScoreBreakdown id={panelId} entry={entry} board={board} methodology={methodology} />
+      )}
+    </>
   );
 }
 
@@ -127,7 +177,7 @@ function Score({ entry }: { entry: LeaderboardEntry }) {
       title={describeScore(entry.score)}
     >
       <span className="text-sm font-bold tabular-nums">
-        {formatScore(entry.score)}
+        {formatSigned(entry.score)}
         <span className="ml-0.5 text-[0.65rem] font-normal text-muted-foreground">
           σ
         </span>
@@ -137,58 +187,6 @@ function Score({ entry }: { entry: LeaderboardEntry }) {
       </span>
     </span>
   );
-}
-
-function Counts({
-  entry,
-  className,
-}: {
-  entry: LeaderboardEntry;
-  className?: string;
-}) {
-  // The score counts comments received, points count comments written, so
-  // show whichever one drives the active ranking.
-  const statistical = entry.rankingMethod === "statistical";
-  const comments = statistical ? entry.commentsReceived : entry.commentCount;
-
-  return (
-    <div className={cn("flex items-center gap-3 text-xs text-muted-foreground", className)}>
-      <Count icon={FileText} label="Published articles" value={entry.articleCount} />
-      <Count icon={Eye} label="Unique views" value={entry.viewCount} />
-      <Count icon={Bookmark} label="Reading-list saves" value={entry.saveCount} />
-      <Count
-        icon={MessageCircle}
-        label={statistical ? "Comments received" : "Comments written"}
-        value={comments}
-      />
-    </div>
-  );
-}
-
-function Count({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof FileText;
-  label: string;
-  value: number;
-}) {
-  return (
-    <span className="inline-flex min-w-9 items-center gap-1 tabular-nums" title={`${label}: ${value}`}>
-      <Icon className="size-3.5 shrink-0" aria-hidden />
-      <span className="sr-only">{label}:</span>
-      {compact.format(value)}
-    </span>
-  );
-}
-
-/** "+0.43", "−1.20" or "0.00", with a true minus sign. */
-function formatScore(score: number): string {
-  const rounded = Math.round(score * 100) / 100;
-  if (rounded === 0) return "0.00";
-  const sign = rounded > 0 ? "+" : "−";
-  return `${sign}${Math.abs(rounded).toFixed(2)}`;
 }
 
 function describeScore(score: number): string {
