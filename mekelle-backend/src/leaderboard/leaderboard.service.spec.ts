@@ -223,4 +223,44 @@ describe('LeaderboardService', () => {
     expect(await service.list()).toEqual([]);
     expect(ml.rankAuthors).not.toHaveBeenCalled();
   });
+
+  describe('methodology', () => {
+    it('reports the weights and confidence the ranking actually uses', () => {
+      const result = service.methodology();
+
+      expect(result.confidence).toBe(RANKING_CONFIDENCE);
+      expect(
+        Object.fromEntries(result.metrics.map((m) => [m.key, m.weight])),
+      ).toEqual({
+        articles: RANKING_WEIGHTS.articles,
+        views: RANKING_WEIGHTS.views,
+        saveRate: RANKING_WEIGHTS.save_rate,
+        comments: RANKING_WEIGHTS.comments,
+      });
+    });
+
+    it('uses the same metric keys as the entries’ zScores', async () => {
+      ml.rankAuthors.mockResolvedValue([ranked('popular', 1, 0.9)]);
+      const [entry] = await service.list();
+
+      const keys = service.methodology().metrics.map((m) => m.key);
+
+      expect(keys.sort()).toEqual(Object.keys(entry.zScores!).sort());
+    });
+
+    it('describes the fallback with the real point values', () => {
+      const { fallback, maxEntries } = service.methodology();
+
+      expect(fallback).toMatchObject({ articlePoints: 10, commentPoints: 1 });
+      expect(fallback.formula).toBe('points = articles × 10 + comments × 1');
+      expect(maxEntries).toBe(50);
+    });
+
+    it('needs no database or ML call', () => {
+      service.methodology();
+
+      expect(prisma.user.findMany).not.toHaveBeenCalled();
+      expect(ml.rankAuthors).not.toHaveBeenCalled();
+    });
+  });
 });

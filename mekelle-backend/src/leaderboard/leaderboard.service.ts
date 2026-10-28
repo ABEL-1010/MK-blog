@@ -4,6 +4,10 @@ import { MlService } from '../ml/ml.service';
 import { MlRankingMetric } from '../ml/ml.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { LeaderboardEntryDto } from './dto/leaderboard-entry.dto';
+import {
+  LeaderboardMethodologyDto,
+  LeaderboardMetricDto,
+} from './dto/leaderboard-methodology.dto';
 
 // The statistical ranking is defined here, not in the ML service: NestJS sends
 // these values on every call, so this is the single place to tune the board.
@@ -17,6 +21,43 @@ export const RANKING_WEIGHTS: Readonly<Record<MlRankingMetric, number>> = {
 
 // Confidence level of the Wilson interval used for the save rate.
 export const RANKING_CONFIDENCE = 0.95;
+
+// How each metric is described to readers. Weights are not repeated here:
+// methodology() reads them from RANKING_WEIGHTS, so the text and the math
+// cannot drift apart. Keys match the zScores of each leaderboard entry.
+const METRIC_DESCRIPTIONS: Record<
+  MlRankingMetric,
+  Omit<LeaderboardMetricDto, 'weight'>
+> = {
+  articles: {
+    key: 'articles',
+    label: 'Published articles',
+    transform: 'articles',
+    description:
+      'How much an author has written. Only published articles count.',
+  },
+  views: {
+    key: 'views',
+    label: 'Reach',
+    transform: 'log(1 + unique views)',
+    description:
+      'Views are heavily right-skewed: a few viral articles get most of them. The log pulls in that long tail so one viral post cannot dominate, and the 1 avoids log(0).',
+  },
+  save_rate: {
+    key: 'saveRate',
+    label: 'Save rate',
+    transform: 'Wilson lower bound of saves / views',
+    description:
+      'The pessimistic end of the confidence interval for the share of readers who save an article. Few views mean a wide interval and a low bound, so 1 save from 2 views (about 9%) ranks below 40 saves from 100 views (about 31%). Saves are capped at views.',
+  },
+  comments: {
+    key: 'comments',
+    label: 'Discussion',
+    transform: 'log(1 + comments received)',
+    description:
+      'Comments other people leave on the author’s published articles. The author’s own replies are not counted. Log-transformed for the same reason as views.',
+  },
+};
 
 // Points: a published article is worth far more than a comment, so the board
 // rewards writing without ignoring engagement. Points are always returned, and
@@ -43,6 +84,60 @@ export class LeaderboardService {
     private readonly prisma: PrismaService,
     private readonly ml: MlService,
   ) {}
+
+  /**
+   * How the board is ranked, built from the same constants the ranking uses.
+   * The leaderboard page reads this instead of hard-coding numbers.
+   */
+  methodology(): LeaderboardMethodologyDto {
+    const percent = Math.round(RANKING_CONFIDENCE * 100);
+    return {
+      formula: 'score = Σ weight × z-score',
+      confidence: RANKING_CONFIDENCE,
+      metrics: (Object.keys(RANKING_WEIGHTS) as MlRankingMetric[]).map(
+        (metric) => ({
+          ...METRIC_DESCRIPTIONS[metric],
+          weight: RANKING_WEIGHTS[metric],
+        }),
+      ),
+      steps: [
+        {
+          title: 'Measure',
+          formula:
+            'articles, log(1 + views), save-rate bound, log(1 + comments)',
+          description:
+            'Each author gets four numbers. Views and comments are log-transformed to reduce skew.',
+        },
+        {
+          title: 'Bound the save rate',
+          formula: `lower end of the ${percent}% Wilson interval for saves / views`,
+          description:
+            'Ranking by the lower bound rewards save rates that are both high and backed by enough views.',
+        },
+        {
+          title: 'Standardize',
+          formula: 'z = (x − mean) / standard deviation',
+          description:
+            'Each metric is converted to a z-score across all ranked authors. 0 means average, and +1 means one standard deviation above average. This makes metrics with different units comparable. A metric where every author is equal gives everyone 0.',
+        },
+        {
+          title: 'Combine',
+          formula: 'score = Σ weight × z-score',
+          description:
+            'The weighted z-scores are added up. Weights sum to 1, so the score is also measured in standard deviations from the average author.',
+        },
+      ],
+      fallback: {
+        formula: `points = articles × ${ARTICLE_POINTS} + comments × ${COMMENT_POINTS}`,
+        articlePoints: ARTICLE_POINTS,
+        commentPoints: COMMENT_POINTS,
+        description:
+          'Used when the statistics service is unavailable. Each entry’s rankingMethod says which ranking produced the board.',
+      },
+      eligibility: 'Writers and admins with at least 1 point',
+      maxEntries: TOP_N,
+    };
+  }
 
   /**
    * Authors ranked best first.

@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Public } from '../auth/auth.decorators';
 import { LeaderboardService } from './leaderboard.service';
 import { LeaderboardEntryDto } from './dto/leaderboard-entry.dto';
+import { LeaderboardMethodologyDto } from './dto/leaderboard-methodology.dto';
 
 @ApiTags('Leaderboard')
 @Controller('v1/leaderboard')
@@ -19,5 +20,17 @@ export class LeaderboardController {
   @ApiOkResponse({ type: LeaderboardEntryDto, isArray: true })
   list() {
     return this.leaderboard.list();
+  }
+
+  @Get('methodology')
+  @Public()
+  @ApiOperation({
+    summary: 'How the leaderboard is ranked',
+    description:
+      'Weights, confidence level and formulas behind the ranking, built from the same constants the ranking uses.',
+  })
+  @ApiOkResponse({ type: LeaderboardMethodologyDto })
+  methodology(): LeaderboardMethodologyDto {
+    return this.leaderboard.methodology();
   }
 }
