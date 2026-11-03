@@ -180,7 +180,8 @@ export interface ArticleInput {
   slug: string;
   content: string;
   excerpt?: string;
-  coverImage?: string;
+  /** Public image URL. null clears the cover when editing. */
+  coverImage?: string | null;
   status?: ContentStatus;
   featured?: boolean;
   editorial?: boolean;

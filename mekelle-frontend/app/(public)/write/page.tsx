@@ -115,7 +115,9 @@ function WriteForm() {
       content,
       status: nextStatus,
       excerpt: excerpt.trim() || undefined,
-      coverImage: coverImage.trim() || undefined,
+      // null, not undefined: on edit, undefined means "leave unchanged", so a
+      // removed cover would survive the save.
+      coverImage: coverImage.trim() || null,
       categoryId: categoryId || undefined,
       tagIds: tagIds.length ? tagIds : undefined,
       // Only admins curate the Editorial Weekly.
